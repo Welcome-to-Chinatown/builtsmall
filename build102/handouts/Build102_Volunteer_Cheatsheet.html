@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BuiltSmall Build 102 – Volunteer Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #111f75; --gold: #e5e138; --gold-light: #f0ec7a; --cream: #ededed;
+    --ink: #1a1a2e; --muted: #5b6270; --border: #d6d2c6; --ph: #fff35c; --red: #b3261e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 10.5pt; background: #f0ece4; color: var(--ink); line-height: 1.38; }
+  .page { max-width: 1000px; width: 96%; margin: 0.3in auto; background: var(--cream); box-shadow: 0 4px 40px rgba(0,0,0,0.15); }
+  .hf { font-family: 'Mulish', system-ui, sans-serif; font-weight: 900; letter-spacing: -0.01em; }
+  code, .mono { font-family: 'DM Mono', ui-monospace, Menlo, Consolas, monospace; }
+  code { font-size: 0.86em; background: rgba(17,31,117,0.09); padding: 0 3px; border-radius: 2px; color: var(--navy); }
+  strong { font-weight: 600; }
+
+  .header { background: var(--navy); padding: 0.16in 0.3in 0.14in; position: relative; display: flex; align-items: center; gap: 0.22in; }
+  .header::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px; background: var(--gold); z-index: 5; pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle 9px at 9px 0, #000 8px, transparent 9px); -webkit-mask-size: 18px 14px; -webkit-mask-repeat: repeat-x;
+    mask-image: radial-gradient(circle 9px at 9px 0, #000 8px, transparent 9px); mask-size: 18px 14px; mask-repeat: repeat-x;
+  }
+  .header img { height: 46px; width: auto; display: block; }
+  .header .t { color: #fff; font-size: 1.7em; line-height: 1.05; }
+  .header .s { color: rgba(255,255,255,0.75); font-size: 0.82em; font-weight: 300; }
+  .header .tag { margin-left: auto; text-align: right; color: var(--gold); font-size: 0.75em; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.4; }
+
+  .body { padding: calc(14px + 0.1in) 0.3in 0.16in; display: grid; grid-template-columns: 1.55fr 1fr; gap: 0.18in; align-items: start; }
+  h2 { font-family: 'Mulish', sans-serif; font-weight: 900; color: var(--navy); font-size: 1.05em; margin-bottom: 5px; padding-bottom: 3px; border-bottom: 1.5px solid var(--border); text-transform: uppercase; letter-spacing: 0.03em; }
+
+  .fail { display: grid; grid-template-columns: 24px 1fr; gap: 8px; background: #fff; border: 1.5px solid var(--border); border-radius: 5px; padding: 6px 9px; margin-bottom: 6px; break-inside: avoid; page-break-inside: avoid; }
+  .fail .n { background: var(--navy); color: var(--gold); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Mulish', sans-serif; font-weight: 900; font-size: 0.9em; margin-top: 1px; }
+  .fail .h { font-weight: 700; color: var(--navy); font-size: 0.95em; line-height: 1.25; }
+  .fail .sym { font-size: 0.82em; color: var(--muted); margin: 1px 0 2px; }
+  .fail .fix { font-size: 0.86em; }
+  .fail .fix b { color: var(--red); font-weight: 700; font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.05em; }
+  .fail.first { border-color: var(--navy); border-width: 2px; }
+
+  .box { background: #fff; border: 1.5px solid var(--border); border-radius: 5px; padding: 7px 10px; margin-bottom: 9px; break-inside: avoid; page-break-inside: avoid; }
+  .rescue { background: var(--navy); color: #fff; border: none; }
+  .rescue h2 { color: var(--gold); border-bottom-color: rgba(255,255,255,0.25); }
+  .rescue ol { padding-left: 17px; font-size: 0.86em; }
+  .rescue li { margin-bottom: 3px; }
+  .rescue .rule { background: rgba(229,225,56,0.16); border-left: 3px solid var(--gold); padding: 4px 8px; margin-bottom: 5px; font-size: 0.86em; }
+  .rescue code { background: rgba(255,255,255,0.14); color: var(--gold-light); }
+  .ph { background: var(--ph); color: #111; padding: 0 4px; border-radius: 2px; font-weight: 700; box-shadow: 0 0 0 1px #c9b800; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82em; }
+  th { background: var(--navy); color: var(--gold); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 6px; text-align: left; }
+  td { padding: 3px 6px; vertical-align: top; border-bottom: 1px solid var(--border); line-height: 1.3; }
+  tr:nth-child(even) td { background: rgba(229,225,56,0.10); }
+  td.tm { font-family: 'DM Mono', monospace; font-weight: 500; color: var(--navy); white-space: nowrap; }
+  .cmds { font-size: 0.82em; }
+  .cmds div { margin-bottom: 2px; }
+  .foot { padding: 0.07in 0.3in; background: var(--navy); color: rgba(255,255,255,0.65); font-size: 0.72em; display: flex; justify-content: space-between; gap: 10px; }
+  .foot strong { color: var(--gold); }
+
+  @media (max-width: 720px) { .body { grid-template-columns: 1fr; } .header { flex-wrap: wrap; } .header .tag { margin-left: 0; text-align: left; } }
+
+  @page { size: letter; margin: 0.3in; }
+  @media print {
+    body { background: #fff; font-size: 9.2pt !important; line-height: 1.3; }
+    .page { width: 100% !important; max-width: none !important; margin: 0 !important; box-shadow: none !important; }
+    .header { padding: 0.1in 0.2in; }
+    .header img { height: 38px; }
+    .body { padding: calc(14px + 0.06in) 0.2in 0.08in; gap: 0.14in; }
+    .fail { margin-bottom: 4px; padding: 4px 8px; }
+    .box { margin-bottom: 6px; }
+    .foot { padding: 0.05in 0.2in; }
+    .page { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <img src="lockup_lite.png" alt="BuiltSmall">
+    <div>
+      <div class="t hf">Volunteer Cheat Sheet</div>
+      <div class="s">Build 102 &nbsp;|&nbsp; the 6 failures you will see, in order of likelihood</div>
+    </div>
+    <div class="tag">Rule #1<br>Same email on<br>GitHub and git</div>
+  </div>
+
+  <div class="body">
+
+    <!-- LEFT: failures -->
+    <div>
+      <h2>Top 6 failures: 30-second fixes</h2>
+
+      <div class="fail first">
+        <div class="n">1</div>
+        <div>
+          <div class="h">Git email does not match GitHub email &rarr; Vercel silently does not deploy</div>
+          <div class="sym">Push worked, GitHub shows the code, but Vercel shows no new deployment. No error anywhere.</div>
+          <div class="fix"><b>Fix:</b> Terminal: <code>git config --global user.email</code>. Compare with GitHub &rarr; Settings &rarr; Emails. If different (or blank), have them paste into their coding agent: <em>"Check my git email against my GitHub account and fix it, then push again."</em> If their GitHub email is hidden, the <span class="mono">ID+username@users.noreply.github.com</span> address shown in Settings &rarr; Emails is also fine.</div>
+        </div>
+      </div>
+
+      <div class="fail">
+        <div class="n">2</div>
+        <div>
+          <div class="h">GitHub CLI login not done (<code>gh auth login</code>)</div>
+          <div class="sym">Their coding agent says it cannot create the repo or push, asks for a password, or <code>gh: command not found</code>.</div>
+          <div class="fix"><b>Fix:</b> <code>gh auth status</code>. If not logged in: <code>gh auth login</code> &rarr; GitHub.com &rarr; HTTPS &rarr; Yes &rarr; Login with a web browser; paste the one-time code. "Command not found": install from cli.github.com, then close and reopen Terminal and Claude Code. Re-run the GitHub prompt.</div>
+        </div>
+      </div>
+
+      <div class="fail">
+        <div class="n">3</div>
+        <div>
+          <div class="h">Coding app not signed in, or no paid plan (Claude Pro)</div>
+          <div class="sym">Sign-in loop, "upgrade to use Claude Code," or the app only offers regular chat.</div>
+          <div class="fix"><b>Fix:</b> Sign in with the same account that has Pro (check claude.ai &rarr; Settings &rarr; Billing). No Pro and cannot add it now: pair them with a neighbor to follow along and use the rescue path so they still leave with a live link.</div>
+        </div>
+      </div>
+
+      <div class="fail">
+        <div class="n">4</div>
+        <div>
+          <div class="h">Node.js or Git missing</div>
+          <div class="sym"><code>node --version</code> or <code>git --version</code> says "command not found."</div>
+          <div class="fix"><b>Fix:</b> Install the <strong>LTS</strong> version from nodejs.org and git-scm.com (Mac: <code>xcode-select --install</code> also installs Git). Then <strong>close and reopen Terminal AND the Claude Code app</strong>. Old windows do not see new installs. Re-run the version check.</div>
+        </div>
+      </div>
+
+      <div class="fail">
+        <div class="n">5</div>
+        <div>
+          <div class="h">Vercel login wall</div>
+          <div class="sym">Their live link asks them to log in to Vercel. Usually seen in a private window or on a phone.</div>
+          <div class="fix"><b>Fix:</b> They opened the long deployment link. In Vercel &rarr; project &rarr; Overview, copy the short <code>project.vercel.app</code> domain. Still a login wall on the short one? Project &rarr; Settings &rarr; Deployment Protection, and check it is not covering Production.</div>
+        </div>
+      </div>
+
+      <div class="fail">
+        <div class="n">6</div>
+        <div>
+          <div class="h">Build error on Vercel</div>
+          <div class="sym">Vercel deployment shows red "Failed" / "Build error."</div>
+          <div class="fix"><b>Fix:</b> Ask their coding agent to run it locally, or run <code>npm run build</code>. Copy the exact error and paste: <em>"I got this error: [paste]. Please fix it."</em> Then push again (same prompt as Fix it live). Local build passes but Vercel fails? Open Vercel &rarr; Deployments &rarr; failed row &rarr; build log and paste that.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+      <div class="box rescue">
+        <h2>Rescue path</h2>
+        <div class="rule"><strong>More than 10 min behind at a checkpoint?</strong> Do not debug. Use the rescue path.</div>
+        <ol>
+          <li>Give them the link: <a href="https://github.com/BryanWtC/builtsmall-sales-dashboard-rescue">github.com/BryanWtC/builtsmall-sales-dashboard-rescue</a></li>
+          <li>They open it logged in to GitHub and click <strong>Fork</strong> (their own copy).</li>
+          <li>vercel.com/new &rarr; Import their fork &rarr; Deploy.</li>
+          <li>Copy the short <code>.vercel.app</code> link. Private-window test.</li>
+          <li>Then they join Fix it live on the rescue site.</li>
+        </ol>
+        <p style="font-size:0.78em;color:rgba(255,255,255,0.7);margin-top:3px">Why fork first: Vercel then watches their own GitHub copy, so the push in Fix it live still updates the site.</p>
+      </div>
+
+      <div class="box">
+        <h2>Checkpoint clock</h2>
+        <table>
+          <thead><tr><th>Time</th><th>Everyone should have</th></tr></thead>
+          <tbody>
+            <tr><td class="tm">10:20</td><td>All 7 setup items done (accounts + tools verified)</td></tr>
+            <tr><td class="tm">10:57</td><td><code>CLAUDE.md</code> (or <code>AGENTS.md</code>) saved in <code>sales-dashboard</code> (started 10:52)</td></tr>
+            <tr><td class="tm">11:17</td><td>Baseline running at <code>localhost:3000</code>, CSV uploaded</td></tr>
+            <tr><td class="tm">11:40</td><td>Pushed to GitHub (repo visible on github.com)</td></tr>
+            <tr><td class="tm">11:50</td><td>Live <code>.vercel.app</code> link works in a private window</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.78em;color:var(--muted);margin-top:3px">Block starts: Section 1 (includes a 5 min PITA exercise) 10:25, Build 10:52, Make it yours 11:17, Ship 11:25, Fix it live 11:50, end 12:00.</p>
+      </div>
+
+      <div class="box cmds">
+        <h2>Quick checks</h2>
+        <div><code>node --version</code> &nbsp;<code>git --version</code></div>
+        <div><code>gh auth status</code> &nbsp;&rarr; Logged in to github.com</div>
+        <div><code>git config --global user.email</code></div>
+        <div><code>git log -1 --format=%ae</code> &nbsp;&rarr; email on last commit</div>
+        <div><code>ls ~/Desktop/sales-dashboard</code> &nbsp;&rarr; CSV + CLAUDE.md</div>
+        <div style="margin-top:4px"><strong>Missing CSV?</strong> <a href="https://github.com/BryanWtC/builtsmall-sales-dashboard-rescue/blob/main/sample-data/retail_store_data.csv">github.com/BryanWtC/builtsmall-sales-dashboard-rescue/blob/main/sample-data/retail_store_data.csv</a></div>
+        <div><strong>Reminder:</strong> free Vercel plan is practice only; the link is public; sample data only.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot"><span><strong>BuiltSmall</strong> Build 102 &nbsp;|&nbsp; volunteers only</span><span>Yellow boxes = facilitator fills in before printing</span></div>
+</div>
+<p style="font-size:.7em;color:#555;margin-top:6px">Participant guide unlocks steps one at a time. To open every step (volunteers, printing): add <b>?all=1</b> to the guide link.</p>
+</body>
+</html>

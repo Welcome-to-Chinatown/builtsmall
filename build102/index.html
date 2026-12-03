@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="BuiltSmall Build 102 — Build it. Host it. Fix it. Build a sales dashboard with AI, ship it live on the internet at your own free link, and fix it in real time. Slides, handouts, data, and the starter project, in one place.">
+<title>BuiltSmall · Build 102</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;700;800;900&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#111f75; --navy-deep:#0a134a; --yellow:#e5e138; --yellow-soft:#f0ec7a;
+  --off:#ededed; --ink:#0a134a; --muted:rgba(10,19,74,.62); --line:rgba(10,19,74,.12);
+  --serif:'Mulish', system-ui, sans-serif; --body:'DM Sans', system-ui, sans-serif; --mono:'DM Mono', ui-monospace, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:var(--body);background:var(--off);color:var(--ink);line-height:1.55;font-size:17px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+
+/* awning + scallop */
+.awning{height:14px;background:var(--yellow);position:relative;}
+.awning::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;background:var(--yellow);
+  -webkit-mask-image:radial-gradient(circle 10px at 10px 0,#000 9px,transparent 10px);mask-image:radial-gradient(circle 10px at 10px 0,#000 9px,transparent 10px);
+  -webkit-mask-size:20px 14px;mask-size:20px 14px;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;}
+
+/* hero */
+.hero{background:var(--navy);color:var(--off);padding:6vh 0 7vh;position:relative;}
+.hero .wrap{text-align:center;}
+.lockup-link{display:inline-block;}
+.hero .lockup{height:118px;width:auto;margin:0 auto 3.2vh;display:block;transition:transform .12s ease;}
+.lockup-link:hover .lockup{transform:scale(1.04);}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--yellow);margin-bottom:14px;}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(40px,8vw,72px);line-height:1;letter-spacing:-.02em;margin-bottom:16px;}
+.hero h1 em{font-style:normal;background:var(--yellow);color:var(--navy);padding:0 .22em;border-radius:4px;}
+.hero .sub{font-size:clamp(17px,2.4vw,21px);opacity:.88;max-width:34ch;margin:0 auto;}
+
+/* sessions */
+.sessions{display:grid;grid-template-columns:1fr;align-items:start;gap:22px;margin:-5vh auto 0;position:relative;z-index:2;}
+.card{background:#fff;border-radius:16px;padding:30px 28px 28px;box-shadow:0 18px 50px rgba(10,19,74,.16);border:1px solid var(--line);display:flex;flex-direction:column;}
+.card-tag{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);font-weight:500;margin-bottom:10px;}
+.card h2{font-family:var(--serif);font-weight:900;font-size:27px;line-height:1.08;margin-bottom:10px;color:var(--navy);}
+.card p{color:var(--muted);font-size:15.5px;margin-bottom:22px;}
+.btn{font-family:var(--body);font-weight:700;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;transition:transform .08s ease,background .15s ease;align-self:flex-start;}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--navy);color:var(--off);}
+.btn-primary:hover{background:var(--navy-deep);}
+
+/* the flow strip */
+.flow{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 22px;}
+.flow .step{flex:1;min-width:150px;background:var(--off);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+.flow .step .n{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);font-weight:500;}
+.flow .step .t{font-family:var(--serif);font-weight:900;font-size:18px;color:var(--navy);margin:3px 0 4px;}
+.flow .step .d{color:var(--muted);font-size:13.5px;line-height:1.45;}
+
+/* file list */
+.files{list-style:none;margin-top:4px;border-top:1px solid var(--line);padding-top:4px;}
+.files a{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);padding:13px 0;font-size:15.5px;font-weight:500;border-bottom:1px solid var(--line);}
+.files li:last-child a{border-bottom:none;}
+.files a:hover{color:var(--navy);}
+.files .tag{font-family:var(--mono);font-size:10px;letter-spacing:.05em;background:var(--yellow);color:var(--navy);padding:3px 7px;border-radius:5px;font-weight:500;flex-shrink:0;min-width:52px;text-align:center;}
+.files .rd{color:var(--muted);font-size:13px;font-weight:400;}
+.files .arw{margin-left:auto;color:var(--muted);font-size:15px;}
+
+/* practice */
+.practice{margin-top:14px;border-top:1px solid var(--line);}
+.practice summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;padding:15px 0 6px;font-size:15px;font-weight:700;color:var(--navy);}
+.practice summary::-webkit-details-marker{display:none;}
+.practice summary .chev{margin-left:auto;font-size:18px;color:var(--muted);transition:transform .15s ease;}
+.practice[open] summary .chev{transform:rotate(90deg);}
+.practice-body{padding:6px 0 8px;}
+.practice-what{color:var(--muted);font-size:14.5px;line-height:1.5;margin-bottom:12px;}
+.practice-steps{margin:0 0 12px 18px;font-size:14.5px;color:var(--ink);line-height:1.5;}
+.practice-steps li{margin-bottom:5px;}
+.practice-steps a{color:var(--navy);font-weight:700;}
+.practice-expect{color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:12px;}
+.practice-expect strong{color:var(--navy);}
+.tag-inline{font-family:var(--mono);font-size:10px;letter-spacing:.05em;background:var(--yellow);color:var(--navy);padding:3px 7px;border-radius:5px;font-weight:500;}
+
+/* footer */
+footer{margin-top:7vh;background:var(--navy);color:var(--off);padding:5vh 0 6vh;text-align:center;}
+footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin-bottom:26px;}
+footer a{color:var(--yellow);text-decoration:none;font-weight:700;font-size:15px;}
+footer a:hover{text-decoration:underline;}
+.powered{display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;}
+.powered img{height:30px;width:auto;}
+</style>
+</head>
+
+<body>
+<div class="awning"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="lockup-link" href="https://www.builtsmall.ai" target="_blank" rel="noopener" aria-label="BuiltSmall website"><img class="lockup" src="lockup_lite.png" alt="BuiltSmall"></a>
+    <div class="eyebrow">Build 102</div>
+    <h1>Build It. Host It. <em>Fix It.</em></h1>
+    <p class="sub">Everything from today's session, in one place.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="sessions">
+    <article class="card">
+      <div class="card-tag">Today's session</div>
+      <h2>Slides &amp; handouts</h2>
+      <p>Build a sales dashboard with AI, ship it live on the internet at your own free link, then fix it in real time &mdash; no coding experience needed.</p>
+
+      <div class="flow">
+        <div class="step"><div class="n">01 · Build</div><div class="t">Build it</div><div class="d">Your coding tool turns a plan into a working dashboard on your computer.</div></div>
+        <div class="step"><div class="n">02 · Host</div><div class="t">Host it</div><div class="d">Push to GitHub, connect Vercel, and it goes live at your own free link.</div></div>
+        <div class="step"><div class="n">03 · Fix</div><div class="t">Fix it</div><div class="d">Make a change, push again, and the live site updates in about a minute.</div></div>
+      </div>
+
+      <a class="btn btn-primary" href="deck/BuiltSmall_Build102_Deck.html" target="_blank" rel="noopener">Open the slides</a>
+
+      <ul class="files">
+        <li><a href="handouts/Build102_Participant_Handout.html" target="_blank" rel="noopener"><span class="tag">GUIDE</span> <span>Participant handout <span class="rd">&mdash; the 12-step walk-through</span></span> <span class="arw">&rarr;</span></a></li>
+        <li><a href="handouts/Build102_PITA_Canvas.html" target="_blank" rel="noopener"><span class="tag">CANVAS</span> <span>PITA prompt canvas</span> <span class="arw">&rarr;</span></a></li>
+        <li><a href="handouts/Build102_Volunteer_Cheatsheet.html" target="_blank" rel="noopener"><span class="tag">SHEET</span> <span>Volunteer cheat sheet</span> <span class="arw">&rarr;</span></a></li>
+        <li><a href="data/retail_store_data.csv" download><span class="tag">DATA</span> <span>retail_store_data.csv <span class="rd">&mdash; 100 sample orders</span></span> <span class="arw">&rarr;</span></a></li>
+        <li><a href="https://github.com/BryanWtC/builtsmall-sales-dashboard-rescue" target="_blank" rel="noopener"><span class="tag">CODE</span> <span>Starter project on GitHub <span class="rd">&mdash; the working dashboard to build from</span></span> <span class="arw">&rarr;</span></a></li>
+      </ul>
+
+      <details class="practice" open>
+        <summary><span class="tag-inline">TRY IT</span> Practice: build and ship the dashboard <span class="chev">&rsaquo;</span></summary>
+        <div class="practice-body">
+          <p class="practice-what">The same build we did in the room: a home-goods shop's 100 orders become a live sales dashboard on the internet. You'll need a coding tool (Claude Code or ChatGPT Codex in the desktop app), Node.js, Git, a GitHub account, and a free Vercel account &mdash; the participant handout walks every install step for Mac and Windows.</p>
+          <ol class="practice-steps">
+            <li><strong>Download the data:</strong> <a href="data/retail_store_data.csv" download>retail_store_data.csv</a> &mdash; 100 sample orders, messy on purpose (not a real business).</li>
+            <li><strong>Follow the guide:</strong> open the <a href="handouts/Build102_Participant_Handout.html" target="_blank" rel="noopener">participant handout</a> and work the 12 steps &mdash; write the plan, let your coding tool build the dashboard, push to GitHub, connect Vercel, then make a fix and watch the live site update.</li>
+            <li><strong>Prefer to start from working code?</strong> Open the <a href="https://github.com/BryanWtC/builtsmall-sales-dashboard-rescue" target="_blank" rel="noopener">starter project on GitHub</a> and build from there.</li>
+          </ol>
+          <p class="practice-expect"><strong>Check your numbers:</strong> revenue about $3,825, 100 orders, average order about $38, refunds $321.52 (kept separate), 6 categories after merging.</p>
+        </div>
+      </details>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://www.builtsmall.ai/programs" target="_blank" rel="noopener">Programs &amp; build sessions</a>
+      <a href="https://www.builtsmall.ai/contact" target="_blank" rel="noopener">Sign up for updates</a>
+    </div>
+    <div class="powered">
+      <span>Powered by</span>
+      <img src="wtc_lite.png" alt="Welcome to Chinatown">
+    </div>
+  </div>
+</footer>
+</body>
+</html>

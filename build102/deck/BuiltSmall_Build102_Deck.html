@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuiltSmall: AI Build Sessions for Small Business</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --navy:#111f75;
+  --navy2:#1a2a8a;
+  --navy-deep:#0a134a;
+  --yellow:#e5e138;--gold:#e5e138;--goldl:#f0ec7a;
+  --yellow-soft:#f0ec7a;
+  --off:#ededed;
+  --muted:rgba(237,237,237,0.65);
+  --line:rgba(237,237,237,0.12);
+  --red:#c93535;
+  --serif:'Mulish', system-ui, sans-serif;
+  --body:'DM Sans', system-ui, sans-serif;
+  --mono:'DM Mono', ui-monospace, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:#060a26;font-family:var(--body);color:var(--off);}
+.deck{width:100vw;height:100vh;position:relative;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s;}
+.slide.active{opacity:1;pointer-events:all;}
+/* Brand stripe across the very top of every slide */
+.awning, .awning.thin{height:6px;flex-shrink:0;background:var(--yellow);position:relative;}
+.yellow-bar{height:6px;background:var(--yellow);flex-shrink:0;}
+
+.nav{position:fixed;bottom:22px;right:30px;display:flex;align-items:center;gap:16px;z-index:100;}
+.nav button{background:rgba(229,225,56,.18);border:2px solid rgba(229,225,56,.5);color:var(--yellow);width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.nav button:hover{background:var(--yellow);color:var(--navy);}
+.slide-counter{color:rgba(237,237,237,.4);font-family:var(--mono);font-size:14px;}
+.progress{position:fixed;bottom:0;left:0;right:0;height:5px;background:rgba(237,237,237,.08);z-index:100;}
+.progress-fill{height:100%;background:var(--yellow);transition:width .3s;}
+
+/* HEADER — scallop hangs below the header into the body */
+.hdr{background:var(--navy2);padding:3vh 4vw 2.3vh;display:flex;align-items:center;justify-content:space-between;border-bottom:5px solid var(--yellow);flex-shrink:0;position:relative;}
+.hdr::after{content:'';position:absolute;left:0;right:0;top:100%;height:18px;background:var(--yellow);pointer-events:none;z-index:5;
+  -webkit-mask-image:radial-gradient(circle 12px at 12px 0, #000 11px, transparent 12px);
+  -webkit-mask-size:24px 18px;-webkit-mask-repeat:repeat-x;-webkit-mask-position:0 0;
+  mask-image:radial-gradient(circle 12px at 12px 0, #000 11px, transparent 12px);
+  mask-size:24px 18px;mask-repeat:repeat-x;mask-position:0 0;}
+.hdr h2{font-family:var(--serif);font-weight:900;font-size:3.6vw;color:var(--off);line-height:1;letter-spacing:-.01em;}
+.hdr .eyebrow{font-family:var(--mono);font-size:1vw;letter-spacing:.18em;text-transform:uppercase;color:var(--yellow);margin-bottom:.4vh;}
+.logo{height:95px;width:auto;}
+.body{flex:1;padding:5.2vh 5vw 4vh;overflow:hidden;background:var(--navy);display:flex;flex-direction:column;justify-content:center;}
+
+/* WTC marks */
+.wtc-inline{display:inline-flex;align-items:center;gap:.5vw;background:var(--navy-deep);border:1.5px solid rgba(229,225,56,.4);padding:.2vh .8vw .2vh .5vw;border-radius:5px;vertical-align:baseline;}
+.wtc-inline img{height:1.5em;width:auto;display:block;}
+.wtc-chip{display:inline-block;height:1.4em;vertical-align:-.32em;margin:0 .15em;}
+
+/* WHO WE ARE — WtC logo on the left, bullets on the right */
+.who-layout{display:grid;grid-template-columns:auto 1fr;gap:5vw;flex:1;align-items:center;}
+.who-mark{display:flex;align-items:center;justify-content:center;}
+.wtc-hero{height:28vh;width:auto;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.35));}
+.who-list li{font-size:1.85vw;}
+
+/* TITLE / CLOSE — light cream background, brand-cover style */
+.s-title{background:var(--off);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vh 4vw 11vh;position:relative;color:var(--navy);}
+.s-title .lockup{height:24vh;width:auto;margin-bottom:3vh;filter:drop-shadow(0 10px 30px rgba(17,31,117,.18));}
+.s-title .eyebrow{font-family:var(--mono);font-size:1.1vw;letter-spacing:.22em;text-transform:uppercase;color:var(--navy);font-weight:500;margin-bottom:1.6vh;opacity:.7;}
+.s-title h1{font-family:var(--serif);font-weight:900;font-size:6.4vw;color:var(--navy);line-height:.98;margin-bottom:1.6vh;letter-spacing:-.02em;}
+.s-title h1 em{color:var(--navy);font-style:normal;background:var(--yellow);padding:0 .3em;}
+.s-title .sub{color:var(--navy);font-size:1.7vw;font-weight:400;margin-bottom:2vh;max-width:62vw;line-height:1.4;opacity:.75;}
+.s-title .tagline{font-family:var(--serif);font-weight:900;font-size:1.5vw;color:var(--navy);letter-spacing:0;margin-top:.5vh;background:var(--yellow);padding:.5vh 1.4vw;border-radius:6px;}
+.meta-row{display:flex;gap:4.5vw;border-top:2px solid var(--navy);padding-top:2vh;margin-top:2.5vh;}
+.meta-item strong{display:block;color:var(--navy);font-size:1.4vw;font-weight:900;font-family:var(--serif);}
+.meta-item span{color:var(--navy);opacity:.6;font-size:.95vw;letter-spacing:.05em;text-transform:uppercase;font-family:var(--mono);}
+.poweredby{position:absolute;bottom:4vh;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:1vw;color:var(--navy);font-size:.9vw;letter-spacing:.14em;text-transform:uppercase;font-family:var(--mono);opacity:.85;}
+.poweredby img{height:4vh;width:auto;}
+
+/* HOLDING — same light treatment */
+.s-hold{background:var(--off);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vw;position:relative;color:var(--navy);}
+.s-hold .lockup{height:30vh;width:auto;margin-bottom:3vh;filter:drop-shadow(0 10px 30px rgba(17,31,117,.18));}
+.s-hold h1{font-family:var(--serif);font-weight:900;font-size:5.8vw;color:var(--navy);line-height:1;margin-bottom:2vh;letter-spacing:-.02em;}
+.s-hold h1 em{color:var(--navy);font-style:normal;background:var(--yellow);padding:0 .3em;}
+.s-hold .start{color:var(--navy);font-size:2.2vw;font-family:var(--mono);margin-bottom:3.5vh;letter-spacing:.04em;font-weight:500;opacity:.7;}
+.s-hold .chat-prompt{background:var(--navy);border-radius:14px;padding:3vh 3.5vw;max-width:65vw;font-size:1.85vw;color:var(--off);line-height:1.55;}
+.s-hold .chat-prompt strong{color:var(--yellow);font-weight:900;}
+
+/* SIMPLE BULLET LIST */
+.bullets{display:flex;flex-direction:column;gap:2.4vh;}
+.bullets li{list-style:none;font-size:2.05vw;color:rgba(237,237,237,.92);line-height:1.5;padding-left:3vw;position:relative;}
+.bullets li::before{content:'';position:absolute;left:0;top:1vw;width:1.8vw;height:4px;background:var(--yellow);}
+.bullets li strong{color:var(--yellow);font-weight:700;}
+.bullets.tight li{font-size:1.85vw;padding-left:2.6vw;}
+
+/* INTRO STAT (slide 3) */
+.stat-layout{display:grid;grid-template-columns:.95fr 1.3fr;gap:4vw;flex:1;align-items:center;}
+.big-stat{font-family:var(--serif);font-weight:900;font-size:11vw;color:var(--yellow);line-height:.9;letter-spacing:-.04em;}
+.big-stat .pct{font-size:5.5vw;vertical-align:top;line-height:1;}
+.big-stat .label{display:block;font-family:var(--body);font-size:1.55vw;color:rgba(237,237,237,.75);font-weight:400;margin-top:2vh;line-height:1.5;max-width:28vw;letter-spacing:0;}
+.stat-side h3{font-family:var(--serif);font-weight:900;font-size:3.4vw;color:var(--off);margin-bottom:2vh;line-height:1.1;letter-spacing:-.01em;}
+.stat-side p{font-size:1.85vw;color:rgba(237,237,237,.82);line-height:1.5;margin-bottom:1.4vh;}
+.stat-side .pull{color:var(--yellow);font-weight:700;}
+
+/* TWO COLUMN (IS / IS NOT) — slide 5 */
+.ws-grid{display:grid;grid-template-columns:1fr 1fr;gap:3vw;flex:1;align-items:stretch;}
+.ws-card{border-radius:14px;padding:3vh 2.5vw;display:flex;flex-direction:column;gap:1.5vh;}
+.ws-card.is{background:rgba(229,225,56,.1);border:3px solid var(--yellow);}
+.ws-card.isnot{background:rgba(237,237,237,.05);border:3px solid rgba(237,237,237,.18);}
+.ws-label{font-family:var(--serif);font-weight:900;font-size:1.3vw;letter-spacing:.1em;text-transform:uppercase;padding:.6vh 1.4vw;border-radius:5px;display:inline-block;width:fit-content;}
+.is .ws-label{background:var(--yellow);color:var(--navy);}
+.isnot .ws-label{background:rgba(237,237,237,.12);color:rgba(237,237,237,.65);}
+.ws-list{list-style:none;display:flex;flex-direction:column;gap:2vh;margin-top:1vh;}
+.ws-list li{font-size:1.75vw;line-height:1.45;color:rgba(237,237,237,.92);padding-left:2vw;position:relative;}
+.ws-list li::before{content:'';position:absolute;left:0;top:.9vw;width:1.2vw;height:3px;}
+.is .ws-list li::before{background:var(--yellow);}
+.isnot .ws-list li::before{background:rgba(237,237,237,.4);}
+
+/* TYPES OF TOOLS — slide 6 */
+.types-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.8vw;flex:1;align-content:center;}
+.type-card{background:rgba(237,237,237,.04);border:2px solid rgba(237,237,237,.12);border-radius:10px;padding:2.4vh 2.2vw;}
+.type-card.start{border-color:var(--yellow);background:rgba(229,225,56,.1);}
+.type-title{font-family:var(--serif);font-weight:900;font-size:1.8vw;color:var(--off);margin-bottom:.8vh;}
+.type-title .tag{display:inline-block;font-size:.95vw;font-family:var(--mono);background:var(--yellow);color:var(--navy);padding:.25vh .9vw;border-radius:4px;margin-left:1vw;letter-spacing:.1em;text-transform:uppercase;vertical-align:middle;font-weight:700;}
+.type-desc{font-size:1.4vw;color:rgba(237,237,237,.85);line-height:1.5;}
+
+/* PITA — slide 7 */
+.pita-layout{display:grid;grid-template-columns:1.25fr 1fr;gap:3vw;flex:1;align-items:center;}
+.pita-lead h3{font-family:var(--serif);font-weight:900;font-size:3.6vw;color:var(--off);line-height:1.05;margin-bottom:2vh;letter-spacing:-.01em;}
+.pita-lead h3 em{color:var(--yellow);font-style:normal;}
+.pita-lead p{font-size:1.85vw;color:rgba(237,237,237,.82);line-height:1.5;margin-bottom:1.5vh;}
+.pita-examples{background:rgba(237,237,237,.04);border:2px solid rgba(237,237,237,.12);border-radius:10px;padding:2.2vh 2.2vw;margin-top:1.5vh;}
+.pita-examples .label{font-size:1.05vw;text-transform:uppercase;letter-spacing:.12em;color:rgba(237,237,237,.6);margin-bottom:1vh;font-family:var(--mono);}
+.pita-examples ul{list-style:none;display:flex;flex-direction:column;gap:.8vh;}
+.pita-examples li{font-size:1.55vw;color:rgba(237,237,237,.92);}
+.pita-chat{background:var(--yellow);border-radius:14px;padding:3.5vh 2.8vw;color:var(--navy);text-align:center;border:4px solid var(--navy-deep);}
+.pita-chat .badge{display:inline-block;background:var(--navy);color:var(--yellow);font-size:1.05vw;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:.5vh 1.3vw;border-radius:4px;margin-bottom:1.8vh;font-weight:700;}
+.pita-chat h4{font-family:var(--serif);font-weight:900;font-size:2.7vw;line-height:1.1;margin-bottom:1.3vh;}
+.pita-chat p{font-size:1.5vw;line-height:1.5;color:rgba(17,31,117,.85);}
+
+/* THREE FILTERS — slide 8 */
+.filter-cards{display:flex;flex-direction:column;gap:1.8vh;flex:1;justify-content:center;}
+.filter-card{border:3px solid rgba(229,225,56,.35);border-radius:10px;padding:2.4vh 2.5vw;background:rgba(229,225,56,.05);}
+.filter-num{float:left;font-family:var(--serif);font-weight:900;font-size:3.4vw;color:var(--yellow);line-height:1;margin-right:1.6vw;margin-top:-.3vh;}
+.filter-title{font-family:var(--serif);font-weight:900;font-size:1.85vw;color:var(--off);text-transform:uppercase;letter-spacing:.04em;}
+.filter-sub{font-size:1.5vw;color:rgba(237,237,237,.8);margin-top:.5vh;line-height:1.4;}
+.filter-pass{font-size:1.25vw;margin-top:.7vh;display:flex;gap:2vw;flex-wrap:wrap;}
+.filter-pass .yes{color:var(--yellow);}
+.filter-pass .no{color:rgba(237,237,237,.55);}
+.filter-pass span strong{font-family:var(--mono);letter-spacing:.05em;margin-right:.4vw;font-weight:700;}
+.filter-footer{background:rgba(229,225,56,.14);border:3px solid var(--yellow);border-radius:10px;padding:2vh 2.2vw;font-size:1.65vw;color:var(--off);text-align:center;margin-top:1.5vh;font-family:var(--serif);font-weight:700;}
+.filter-footer strong{color:var(--yellow);font-weight:900;}
+
+/* SECTION DIVIDER — slide 9 */
+.section-inner{flex:1;display:flex;align-items:center;padding:4vw 6vw;gap:4vw;background:radial-gradient(ellipse at 30% 50%, var(--navy2) 0%, var(--navy-deep) 70%);}
+.sec-num{font-family:var(--serif);font-weight:900;font-size:20vw;color:rgba(229,225,56,.16);line-height:.9;flex-shrink:0;letter-spacing:-.04em;}
+.sec-text .badge{background:var(--yellow);color:var(--navy);font-size:1.1vw;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:.5vh 1.4vw;border-radius:4px;display:inline-block;margin-bottom:2.5vh;font-family:var(--mono);}
+.sec-text h2{font-family:var(--serif);font-weight:900;font-size:6vw;color:var(--off);line-height:1;margin-bottom:2.5vh;letter-spacing:-.02em;}
+.sec-text p{font-size:1.85vw;color:rgba(237,237,237,.78);font-weight:400;line-height:1.5;max-width:45vw;margin-bottom:1.5vh;}
+.sec-text .jobs-pills{display:flex;gap:.9vw;flex-wrap:wrap;margin-top:2.5vh;}
+.sec-text .jobs-pills span{background:rgba(229,225,56,.14);border:2px solid var(--yellow);color:var(--yellow);font-family:var(--serif);font-weight:700;font-size:1.2vw;padding:.7vh 1.3vw;border-radius:20px;}
+
+/* DEMO FRAME — slides 10/11/12 */
+.demo-frame{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.5vh;}
+.demo-tag{display:inline-block;background:var(--yellow);color:var(--navy);font-family:var(--mono);font-size:1.1vw;letter-spacing:.14em;text-transform:uppercase;padding:.5vh 1.4vw;border-radius:4px;width:fit-content;font-weight:700;}
+.demo-frame h3{font-family:var(--serif);font-weight:900;font-size:4.4vw;color:var(--off);line-height:1;letter-spacing:-.02em;}
+.demo-frame h3 em{color:var(--yellow);font-style:normal;}
+.demo-bullets{display:flex;flex-direction:column;gap:1.7vh;margin-top:1vh;}
+.demo-bullets li{list-style:none;font-size:1.85vw;color:rgba(237,237,237,.92);line-height:1.45;padding-left:2.6vw;position:relative;}
+.demo-bullets li::before{content:'';position:absolute;left:0;top:.9vw;width:1.5vw;height:4px;background:var(--yellow);}
+.demo-bullets li strong{color:var(--yellow);font-weight:700;}
+.demo-bullets li.catch{color:rgba(237,237,237,.75);}
+.demo-bullets li.catch::before{background:rgba(237,237,237,.45);}
+.demo-bullets li.catch strong{color:rgba(237,237,237,.95);}
+.demo-share-hint{font-family:var(--mono);font-size:1.1vw;color:rgba(237,237,237,.5);letter-spacing:.12em;text-transform:uppercase;margin-top:2.5vh;padding-top:1.5vh;border-top:1px solid var(--line);}
+
+/* SAFETY — slide 16 */
+.safety-grid{display:flex;flex-direction:column;gap:1.6vh;flex:1;justify-content:center;}
+.safety-row{display:flex;gap:1.8vw;align-items:flex-start;background:rgba(237,237,237,.05);border:2px solid rgba(237,237,237,.12);border-radius:10px;padding:1.9vh 2.2vw;}
+.safety-row.lead{background:rgba(229,225,56,.12);border-color:var(--yellow);}
+.safety-num{font-family:var(--serif);font-weight:900;color:var(--yellow);font-size:1.7vw;min-width:3vw;line-height:1;padding-top:.3vh;}
+.safety-text{font-size:1.6vw;color:rgba(237,237,237,.92);line-height:1.45;}
+.safety-text strong{color:var(--yellow);font-weight:700;}
+.safety-foot{font-size:1.2vw;color:rgba(237,237,237,.6);font-style:italic;text-align:center;margin-top:1vh;}
+
+/* SOCIAL PROOF — slide 17 */
+.proof-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:3vw;flex:1;align-items:center;}
+.proof-stats{display:flex;flex-direction:column;gap:2vh;}
+.proof-stat{background:rgba(229,225,56,.1);border:3px solid var(--yellow);border-radius:14px;padding:2.4vh 2.2vw;}
+.proof-stat .num{font-family:var(--serif);font-weight:900;font-size:5vw;color:var(--yellow);line-height:.95;letter-spacing:-.03em;}
+.proof-stat .lbl{font-size:1.55vw;color:rgba(237,237,237,.88);line-height:1.4;margin-top:.8vh;}
+.proof-stat .placeholder{font-family:var(--mono);font-size:.95vw;color:rgba(237,237,237,.5);margin-top:.7vh;letter-spacing:.06em;text-transform:uppercase;}
+.proof-side h3{font-family:var(--serif);font-weight:900;font-size:3vw;color:var(--off);line-height:1.1;margin-bottom:2vh;letter-spacing:-.01em;}
+.proof-side h3 em{color:var(--yellow);font-style:normal;}
+.proof-side p{font-size:1.7vw;color:rgba(237,237,237,.82);line-height:1.45;}
+
+/* CASE STUDY — slides 18/19 */
+.ss-layout{display:grid;grid-template-columns:1fr 1.5fr;gap:3vw;flex:1;align-items:center;}
+.ss-context{display:flex;flex-direction:column;gap:1.4vh;}
+.ss-person{display:flex;align-items:center;gap:1.2vw;margin-bottom:1vh;}
+.ss-photo{width:7.5vw;height:7.5vw;min-width:90px;min-height:90px;border-radius:50%;background:rgba(237,237,237,.1);border:3px solid var(--yellow);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:2.4vw;color:var(--yellow);overflow:hidden;flex-shrink:0;}
+.ss-photo img{width:100%;height:100%;object-fit:contain;object-position:center 18%;}
+.ss-person-text h3{font-family:var(--serif);font-weight:900;font-size:2.4vw;color:var(--off);line-height:1.05;letter-spacing:-.01em;}
+.ss-person-text .who{font-family:var(--mono);font-size:1.1vw;color:var(--yellow);letter-spacing:.04em;text-transform:uppercase;margin-top:.3vh;}
+.ss-context .problem{font-size:1.55vw;color:rgba(237,237,237,.85);line-height:1.45;}
+.ss-context .problem strong{color:var(--off);font-weight:700;}
+.ss-stats{display:flex;flex-direction:column;gap:1.1vh;margin-top:1.2vh;}
+.ss-stat{background:rgba(229,225,56,.1);border:2px solid var(--yellow);border-radius:8px;padding:1.5vh 1.8vw;font-size:1.45vw;color:rgba(237,237,237,.92);line-height:1.4;}
+.ss-stat strong{color:var(--yellow);font-weight:700;}
+.ss-screen{border-radius:12px;border:3px solid var(--yellow);background:#fff;overflow:hidden;height:auto;max-height:60vh;display:flex;align-items:center;justify-content:center;}
+.ss-screen img{max-width:100%;max-height:60vh;width:auto;height:auto;object-fit:contain;display:block;}
+.ss-screen.empty{background:rgba(237,237,237,.04);border:3px dashed rgba(237,237,237,.18);color:rgba(237,237,237,.45);font-family:var(--mono);font-size:1.1vw;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:2vw;}
+.ss-screen.small{max-height:44vh;} .ss-screen.small img{max-height:44vh;}
+
+/* JASON two-up dashboard grid (slide 18b) */
+.jason-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5vw;flex:1;align-items:start;}
+.jason-cell{display:flex;flex-direction:column;gap:1vh;}
+.jason-label{font-family:var(--mono);font-size:1.05vw;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow);font-weight:700;}
+.jason-caption{font-size:1.3vw;color:rgba(237,237,237,.82);line-height:1.4;}
+.jason-foot{margin-top:2vh;padding:1.4vh 2vw;background:rgba(229,225,56,.1);border-left:5px solid var(--yellow);border-radius:0 8px 8px 0;font-family:var(--serif);font-weight:700;font-size:1.55vw;color:var(--off);}
+
+/* PROBLEM FIRST — slide 20 */
+.pf-inner{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 6vw;gap:2.5vh;}
+.pf-inner h3{font-family:var(--serif);font-weight:900;font-size:5vw;color:var(--off);line-height:1.02;letter-spacing:-.02em;}
+.pf-inner h3 em{color:var(--yellow);font-style:normal;}
+.pf-inner p{font-size:1.9vw;color:rgba(237,237,237,.78);line-height:1.5;max-width:60vw;}
+.pf-inner .punch{font-family:var(--serif);font-weight:900;font-size:3.4vw;color:var(--yellow);margin-top:2.5vh;letter-spacing:-.01em;}
+
+/* PROMPT TABLE — slide 21 */
+.pt{width:100%;border-collapse:collapse;}
+.pt thead tr{background:var(--yellow);}
+.pt thead th{color:var(--navy);font-size:1.4vw;font-weight:900;padding:1.6vh 1.8vw;text-align:left;letter-spacing:.06em;text-transform:uppercase;font-family:var(--serif);}
+.pt tbody tr{border-bottom:2px solid rgba(237,237,237,.1);}
+.pt tbody tr:nth-child(even){background:rgba(229,225,56,.06);}
+.pt tbody td{padding:1.8vh 1.8vw;font-size:1.55vw;vertical-align:top;line-height:1.5;color:rgba(237,237,237,.92);}
+.pt tbody td:first-child{font-weight:900;color:var(--yellow);font-size:1.7vw;white-space:nowrap;width:14vw;font-family:var(--serif);}
+.pt tbody td:nth-child(2){width:24vw;}
+.pt tbody td:last-child{font-family:var(--mono);font-size:1.25vw;color:rgba(237,237,237,.82);}
+
+/* START THIS WEEK — slide 22 */
+.start-grid{display:flex;flex-direction:column;gap:1.8vh;flex:1;justify-content:center;}
+.start-step{display:flex;gap:2.2vw;align-items:center;background:rgba(237,237,237,.05);border:2px solid rgba(237,237,237,.12);border-radius:10px;padding:2.3vh 2.4vw;}
+.start-num{background:var(--yellow);color:var(--navy);font-family:var(--serif);font-weight:900;font-size:2.2vw;width:4.5vw;height:4.5vw;min-width:55px;min-height:55px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.start-text{font-size:1.85vw;color:rgba(237,237,237,.92);line-height:1.4;}
+
+/* OFFERS / PILLARS (slide 23 redesigned to match BuiltSmall Method) */
+.pillars-top{margin-bottom:2.5vh;}
+.pillars-top h3{font-family:var(--serif);font-weight:900;font-size:3vw;color:var(--off);line-height:1.1;letter-spacing:-.01em;}
+.pillars-top h3 em{color:var(--yellow);font-style:normal;}
+.pillars-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.8vw;flex:1;align-items:stretch;}
+.pillar{background:rgba(237,237,237,.04);border:2.5px solid var(--yellow);border-radius:14px;padding:2.4vh 1.8vw;display:flex;flex-direction:column;gap:1.2vh;}
+.pillar-icon{font-family:var(--serif);font-weight:900;font-size:2.4vw;color:var(--yellow);line-height:1;}
+.pillar-t{font-family:var(--serif);font-weight:900;font-size:1.55vw;color:var(--off);line-height:1.1;}
+.pillar-d{font-size:1.2vw;color:rgba(237,237,237,.78);line-height:1.45;}
+
+.qr-block{background:var(--off);border:3px solid var(--yellow);border-radius:14px;padding:2.5vh 1.8vw;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh;color:var(--navy);}
+.qr-block .qr-img{width:14vw;height:14vw;max-width:220px;max-height:220px;display:block;border-radius:6px;background:var(--off);}
+.qr-block .qr-eyebrow{font-family:var(--mono);font-size:.95vw;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);opacity:.6;font-weight:700;}
+.qr-block .qr-label{font-family:var(--serif);font-weight:900;font-size:1.3vw;color:var(--navy);letter-spacing:0;}
+.qr-block .qr-sub{font-size:1vw;color:var(--navy);opacity:.65;font-family:var(--mono);letter-spacing:.04em;}
+.qr-block.small{padding:2vh 1.4vw;gap:.8vh;}
+.qr-block.small .qr-img{width:10vw;height:10vw;max-width:160px;max-height:160px;}
+.qr-block.small .qr-eyebrow{font-size:.85vw;}
+.qr-block.small .qr-sub{font-size:.9vw;}
+.qr-stack{display:flex;flex-direction:column;gap:1.5vh;}
+
+/* OFFERS list (slide 23) */
+.offers-2col{display:grid;grid-template-columns:1.6fr 1fr;gap:3vw;flex:1;align-items:center;}
+.offers-side h3{font-family:var(--serif);font-weight:900;font-size:2.6vw;color:var(--off);line-height:1.1;margin-bottom:2vh;letter-spacing:-.01em;}
+.offers-side h3 em{color:var(--yellow);font-style:normal;}
+.offers-list{display:flex;flex-direction:column;gap:1.2vh;}
+.offer{display:flex;gap:1.5vw;align-items:flex-start;background:rgba(237,237,237,.05);border-left:5px solid var(--yellow);padding:1.5vh 1.8vw;border-radius:0 8px 8px 0;font-size:1.4vw;color:rgba(237,237,237,.92);line-height:1.4;}
+.offer.highlight{background:rgba(229,225,56,.12);border-left-width:7px;}
+.offer strong{color:var(--yellow);font-weight:900;}
+.offer-n{font-family:var(--serif);font-weight:900;font-size:1.4vw;color:var(--yellow);min-width:2.5vw;}
+
+/* WtC tag — used wherever Powered by WtC appears */
+.wtc-tag{display:inline-flex;align-items:center;gap:1vw;background:var(--off);border:2px solid var(--yellow);border-radius:8px;padding:1vh 1.4vw;font-family:var(--mono);font-size:1vw;color:var(--navy);letter-spacing:.05em;margin-top:1.5vh;width:fit-content;}
+.wtc-tag img{height:5vh;width:auto;display:block;}
+
+/* CLOSE — slide 24 */
+.close-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:3vw;flex:1;align-items:center;padding:0 2vw;}
+.close-left h3{font-family:var(--serif);font-weight:900;font-size:5vw;color:var(--off);line-height:1;margin-bottom:2.5vh;letter-spacing:-.02em;}
+.close-left h3 em{color:var(--yellow);font-style:normal;}
+.close-left p{font-size:1.75vw;color:rgba(237,237,237,.82);line-height:1.45;margin-bottom:1.5vh;}
+.close-meta{margin-top:3vh;display:flex;flex-direction:column;gap:1.2vh;}
+.close-meta .row{font-size:1.45vw;color:rgba(237,237,237,.85);display:flex;gap:1.5vw;align-items:baseline;}
+.close-meta .row strong{color:var(--yellow);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;font-size:1.05vw;display:inline-block;min-width:9vw;font-weight:700;}
+
+/* footer powered — appears at bottom of brand-heavy slides */
+.footer-power{position:absolute;bottom:3vh;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:1.2vw;color:var(--navy);font-size:1vw;letter-spacing:.14em;text-transform:uppercase;font-family:var(--mono);opacity:.85;}
+.footer-power img{height:5vh;width:auto;}
+
+
+/* ===== Morning (train the trainer) additions ===== */
+.eyebrow.trainer{color:var(--yellow);}
+/* Big centered statement */
+.bigstate{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh;text-align:center;align-items:center;}
+.bigstate .lead{font-family:var(--serif);font-weight:900;font-size:4.4vw;color:var(--off);line-height:1.05;letter-spacing:-.02em;max-width:82vw;}
+.bigstate .lead em{color:var(--yellow);font-style:normal;}
+.bigstate .lines{display:flex;flex-direction:column;gap:1.6vh;max-width:74vw;}
+.bigstate .lines li{list-style:none;font-size:1.7vw;color:rgba(237,237,237,.9);line-height:1.45;}
+.bigstate .lines li strong{color:var(--yellow);}
+.bigstate .cap{font-family:var(--mono);font-size:1.15vw;color:rgba(237,237,237,.6);letter-spacing:.03em;max-width:66vw;line-height:1.5;}
+/* Timeline */
+.timeline{display:flex;flex-direction:column;gap:1.4vh;flex:1;justify-content:center;}
+.tl-row{display:grid;grid-template-columns:8vw 1fr;gap:1.5vw;align-items:baseline;}
+.tl-year{font-family:var(--mono);font-weight:500;font-size:1.7vw;color:var(--yellow);}
+.tl-body{border-left:3px solid rgba(229,225,56,.4);padding-left:1.8vw;}
+.tl-event{font-family:var(--serif);font-weight:900;font-size:1.65vw;color:var(--off);}
+.tl-desc{font-size:1.35vw;color:rgba(237,237,237,.8);line-height:1.4;margin-top:.2vh;}
+.tl-cap{font-family:var(--mono);font-size:1.1vw;color:rgba(237,237,237,.6);margin-top:1.6vh;line-height:1.5;max-width:74vw;}
+/* Matrix */
+.matrix{width:100%;border-collapse:collapse;}
+.matrix thead th{background:var(--yellow);color:var(--navy);font-family:var(--serif);font-weight:900;font-size:1.2vw;padding:1.3vh 1.2vw;text-align:left;letter-spacing:.03em;text-transform:uppercase;}
+.matrix thead th:first-child{width:20vw;}
+.matrix tbody tr{border-bottom:2px solid rgba(237,237,237,.1);}
+.matrix tbody tr:nth-child(even){background:rgba(229,225,56,.05);}
+.matrix td{padding:1.5vh 1.2vw;font-size:1.35vw;vertical-align:top;line-height:1.4;color:rgba(237,237,237,.9);}
+.matrix td:first-child{font-family:var(--serif);font-weight:900;color:var(--yellow);}
+.matrix-cap{margin-top:1.8vh;padding:1.5vh 2vw;background:rgba(229,225,56,.1);border-left:5px solid var(--yellow);border-radius:0 8px 8px 0;font-size:1.45vw;color:var(--off);line-height:1.45;}
+.matrix-cap strong{color:var(--yellow);}
+/* Three word cards */
+.word-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2vw;flex:1;align-items:stretch;}
+.word-card{background:rgba(237,237,237,.04);border:2px solid rgba(229,225,56,.3);border-radius:12px;padding:2.6vh 1.9vw;display:flex;flex-direction:column;gap:1.1vh;}
+.word-term{font-family:var(--serif);font-weight:900;font-size:2vw;color:var(--yellow);line-height:1.05;}
+.word-term span{display:block;font-family:var(--mono);font-size:.85vw;color:rgba(237,237,237,.6);text-transform:uppercase;letter-spacing:.08em;margin-top:.4vh;font-weight:400;}
+.word-q{font-size:1.4vw;color:var(--off);font-style:italic;line-height:1.4;}
+.word-a{font-size:1.28vw;color:rgba(237,237,237,.82);line-height:1.45;}
+.word-foot{margin-top:1.8vh;font-family:var(--serif);font-weight:700;font-size:1.5vw;color:var(--off);text-align:center;}
+/* Context window bar */
+.ctx-layout{display:grid;grid-template-columns:1fr 1fr;gap:2.5vw;flex:1;align-items:center;}
+.ctx-anchor{grid-column:1/-1;font-family:var(--serif);font-weight:900;font-size:2.4vw;color:var(--off);line-height:1.15;}
+.ctx-anchor em{color:var(--yellow);font-style:normal;}
+.ctx-label{font-family:var(--mono);font-size:1.05vw;letter-spacing:.1em;text-transform:uppercase;color:rgba(237,237,237,.6);margin-bottom:1vh;}
+.ctx-bar{display:flex;height:10vh;border-radius:8px;overflow:hidden;border:2px solid rgba(237,237,237,.2);}
+.ctx-seg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8vw;color:var(--navy);font-weight:700;padding:.3vw;line-height:1.15;}
+.ctx-lines{display:flex;flex-direction:column;gap:1.4vh;}
+.ctx-lines .ln{font-size:1.3vw;color:rgba(237,237,237,.85);line-height:1.4;}
+.ctx-lines .ln strong{color:var(--yellow);}
+.ctx-cap{grid-column:1/-1;font-family:var(--mono);font-size:1.05vw;color:rgba(237,237,237,.6);line-height:1.5;}
+/* State / probability bars */
+.state-layout{display:grid;grid-template-columns:1fr 1fr;gap:2.5vw;flex:1;align-items:center;}
+.state-quote{grid-column:1/-1;border-left:5px solid var(--yellow);padding:1.2vh 2vw;font-family:var(--serif);font-weight:700;font-size:1.5vw;color:var(--yellow);line-height:1.4;}
+.state-quote span{display:block;font-family:var(--mono);font-weight:400;font-size:1vw;color:rgba(237,237,237,.6);margin-top:.6vh;}
+.prob-bars{display:flex;flex-direction:column;gap:1vh;}
+.prob-row{display:flex;align-items:center;gap:1vw;}
+.prob-fill{height:3.4vh;border-radius:5px;display:flex;align-items:center;padding:0 .8vw;font-size:.95vw;color:var(--navy);font-weight:700;flex-shrink:0;}
+.prob-txt{font-size:1.05vw;color:rgba(237,237,237,.85);line-height:1.3;}
+.prob-cap{font-family:var(--mono);font-size:.95vw;color:rgba(237,237,237,.55);margin-top:1vh;}
+.state-lines{display:flex;flex-direction:column;gap:1.3vh;}
+.state-lines .ln{font-size:1.25vw;color:rgba(237,237,237,.85);line-height:1.4;}
+.state-lines .ln strong{color:var(--yellow);}
+.state-foot{grid-column:1/-1;font-family:var(--serif);font-weight:700;font-size:1.4vw;color:var(--off);}
+/* Table variants */
+.pt.compact td{padding:.55vh 1.1vw;font-size:1.15vw;}
+.pt.compact td:first-child{font-size:1.2vw;}
+.pt .grp td{background:var(--navy-deep);color:var(--yellow);font-family:var(--serif);font-weight:900;font-size:1.18vw;text-transform:none;letter-spacing:0;white-space:normal;width:auto;padding:.9vh 1.3vw;}
+.pt.wrapfirst td:first-child{white-space:normal;width:17vw;}
+/* Exit note */
+.exit-inner{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3vh;padding:0 8vw;}
+.exit-inner h3{font-family:var(--serif);font-weight:900;font-size:3.8vw;color:var(--off);line-height:1.12;letter-spacing:-.01em;}
+.exit-inner .ref{font-family:var(--mono);font-size:1.3vw;color:rgba(237,237,237,.6);letter-spacing:.03em;}
+
+
+/* trainer badge under the logo */
+.logo-wrap{display:flex;flex-direction:column;align-items:center;gap:.5vh;}
+.trainer-badge{font-family:var(--serif);font-weight:900;font-size:.9vw;letter-spacing:.18em;text-transform:uppercase;color:#fff;}
+.matrix-note{margin-bottom:1.6vh;padding:1.3vh 1.8vw;background:rgba(229,225,56,.1);border-left:5px solid var(--yellow);border-radius:0 8px 8px 0;font-size:1.4vw;color:var(--off);line-height:1.45;}
+.matrix-note strong{color:var(--yellow);}
+.llm-lead{font-family:var(--serif);font-weight:900;font-size:2.4vw;color:var(--off);margin-bottom:2vh;line-height:1.12;}
+.llm-lead em{color:var(--yellow);font-style:normal;}
+
+/* single definition box (LLM) */
+.def-single{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.8vh;}
+.def-box{background:rgba(229,225,56,.1);border:3px solid var(--yellow);border-radius:16px;padding:3.5vh 3.5vw;}
+.def-term{font-family:var(--serif);font-weight:900;font-size:3vw;color:var(--yellow);margin-bottom:1.4vh;line-height:1;}
+.def-text{font-size:1.95vw;color:var(--off);line-height:1.5;}
+.def-text strong{color:var(--yellow);}
+.def-sub{font-size:1.55vw;color:rgba(237,237,237,.85);line-height:1.5;}
+.def-sub strong{color:var(--yellow);}
+/* six-term vocabulary grid */
+.word-grid.six{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:1fr;gap:1.6vw;}
+.word-grid.six .word-card{padding:2vh 1.7vw;gap:.9vh;}
+.word-grid.six .word-term{font-size:1.9vw;}
+.word-grid.six .word-a{font-size:1.42vw;line-height:1.45;}
+.matrix-focus{margin-top:1.5vh;padding:1.3vh 1.8vw;background:rgba(229,225,56,.14);border:2px solid var(--yellow);border-radius:8px;font-size:1.4vw;color:var(--off);text-align:center;font-family:var(--serif);font-weight:700;}
+.matrix-focus strong{color:var(--yellow);}
+
+/* ===== Section-3 vibe-coding slides, copied verbatim (scoped .b3) ===== */
+.b3 .hdr{background:var(--navy2);padding:2.5vh 4vw 2vh;display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid var(--gold);flex-shrink:0;}
+.b3 .hdr::after{content:none;}
+.b3 .hdr h2{font-family:'Mulish',sans-serif;font-weight:900;letter-spacing:-0.01em;font-size:3.4vw;color:white;line-height:1;}
+.b3 .hdr .tag{font-family:'DM Mono',monospace;font-size:1vw;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);white-space:nowrap;}
+.b3 .body{flex:1;padding:3vh 4vw;overflow:hidden;background:var(--navy);display:flex;flex-direction:column;justify-content:center;}
+.b3 .gold-bar{height:5px;background:var(--gold);flex-shrink:0;}
+.b3 .big-stmt{font-family:'Mulish',sans-serif;font-weight:900;letter-spacing:-0.01em;font-size:3.6vw;color:white;line-height:1.12;}
+.b3 .big-stmt em{color:var(--gold);font-style:normal;}
+.b3 .big-sub{font-size:1.75vw;color:var(--muted);line-height:1.55;margin-top:2.5vh;max-width:66vw;}
+.b3 .modes-grid{display:grid;grid-template-columns:1fr 1fr;gap:2vw;}
+.b3 .mode-card{border:2px solid rgba(229,225,56,.25);border-radius:10px;padding:2.3vh 2.5vw;}
+.b3 .mode-card.today{border-color:rgba(229,225,56,.6);background:rgba(229,225,56,.07);}
+.b3 .mode-icon{font-size:2.6vw;margin-bottom:1vh;}
+.b3 .mode-title{font-size:2vw;font-weight:700;color:white;margin-bottom:.7vh;}
+.b3 .mode-desc{font-size:1.4vw;color:var(--muted);line-height:1.45;}
+.b3 .mode-tag{display:inline-block;font-size:1.05vw;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-top:1vh;padding:.4vh 1vw;border-radius:3px;}
+.b3 .tag-today{background:var(--gold);color:var(--navy);}
+.b3 .tag-adv{background:rgba(255,255,255,.08);color:rgba(255,255,255,.4);}
+.b3 .tag-rare{background:rgba(201,53,53,.2);color:#e07070;}
+.b3 .md-intro{background:rgba(255,255,255,.04);border:2px solid rgba(229,225,56,.2);border-radius:10px;padding:2vh 2.5vw;margin-bottom:2vh;display:flex;align-items:center;gap:2vw;}
+.b3 .md-intro-icon{font-size:3.4vw;flex-shrink:0;}
+.b3 .md-intro strong{font-size:2vw;color:white;display:block;margin-bottom:.4vh;}
+.b3 .md-intro p{font-size:1.45vw;color:var(--muted);line-height:1.5;}
+.b3 .md-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5vw;}
+.b3 .md-col{border-radius:10px;padding:2.2vh 2vw;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);}
+.b3 .md-col-t{font-family:'Mulish',sans-serif;font-weight:900;font-size:2vw;color:white;margin-bottom:.2vh;}
+.b3 .md-col-s{font-size:1.05vw;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:1.2vh;}
+.b3 .md-list{list-style:none;}
+.b3 .md-list li{font-size:1.4vw;color:rgba(255,255,255,.75);padding:.35vh 0;border-bottom:1px solid rgba(255,255,255,.07);}
+.b3 .md-list li::before{content:'\2192 ';color:var(--gold);}
+.b3 .portal-shot{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.b3 .portal-shot img{max-width:80%;max-height:64vh;border-radius:8px;border:2px solid rgba(255,255,255,.12);box-shadow:0 10px 44px rgba(0,0,0,.55);}
+.b3 .portal-missing{border:2px dashed rgba(229,225,56,.4);border-radius:10px;padding:6vh 6vw;color:var(--muted);font-size:1.6vw;text-align:center;}
+
+/* ---- extra rules from Section 1 deck ---- */
+
+/* ---- Build 102 additions ---- */
+.pita-chat{background:rgba(229,225,56,.05);border:2px solid var(--yellow);color:var(--off);}
+.pita-chat p{color:rgba(237,237,237,.85);}
+.pita-chat .badge{border:1.5px solid var(--yellow);}
+.pt thead tr{background:transparent;border-bottom:3px solid var(--yellow);}
+.pt thead th{color:var(--yellow);}
+.b1-two{display:grid;grid-template-columns:1fr 1fr;gap:2.4vw;align-items:stretch;}
+.b1-three{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;align-items:stretch;}
+.b1-four{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3vw;align-items:stretch;}
+.b1-grid2x2{display:grid;grid-template-columns:1fr 1fr;gap:1.8vw;}
+.b1-card{background:rgba(237,237,237,.05);border:2px solid rgba(237,237,237,.14);border-radius:14px;padding:2.4vh 1.7vw;display:flex;flex-direction:column;gap:1vh;}
+.b1-card.y{background:rgba(229,225,56,.05);border-color:var(--yellow);}
+.b1-k{font-family:var(--mono);font-size:.95vw;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);}
+.b1-card.y .b1-k{color:var(--yellow);}
+.b1-h{font-family:var(--serif);font-weight:900;font-size:2.35vw;line-height:1.1;}
+.b1-p{font-size:1.75vw;line-height:1.45;color:rgba(237,237,237,.9);}
+
+.b1-p code,.b1-steps code,.b1-note code{font-family:var(--mono);background:var(--navy-deep);color:var(--yellow);padding:.1em .45em;border-radius:5px;font-size:.9em;}
+
+.b1-big{font-family:var(--serif);font-weight:900;font-size:2.6vw;line-height:1.15;}
+.b1-big em{font-style:normal;color:var(--yellow);}
+.b1-sub{font-size:1.8vw;line-height:1.45;color:rgba(237,237,237,.85);}
+.b1-code{background:var(--navy-deep);border:2px solid rgba(229,225,56,.5);border-radius:12px;padding:2vh 1.5vw;font-family:var(--mono);font-size:1.22vw;line-height:1.5;color:rgba(237,237,237,.95);white-space:pre-wrap;text-align:left;}
+.b1-code .lbl{display:block;font-size:.85vw;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);margin-bottom:.8vh;}
+.b1-code em{font-style:normal;color:var(--yellow);}
+.b1-code.lg{font-size:1.45vw;}
+.b1-code.sm{font-size:.94vw;line-height:1.38;padding:1.3vh 1.2vw;}
+.ws-label{background:transparent!important;color:var(--yellow)!important;border:1.5px solid var(--yellow);}
+.b1-steps{display:flex;flex-direction:column;gap:2vh;counter-reset:s;}
+.b1-steps li{list-style:none;counter-increment:s;position:relative;padding-left:4vw;font-size:1.95vw;line-height:1.4;color:rgba(237,237,237,.92);}
+.b1-steps li::before{content:counter(s);position:absolute;left:0;top:-.1vw;width:2.7vw;height:2.7vw;border-radius:50%;background:var(--yellow);color:var(--navy);font-family:var(--serif);font-weight:900;font-size:1.5vw;display:flex;align-items:center;justify-content:center;}
+.b1-steps li strong{color:var(--yellow);}
+.b1-note{margin-top:2.2vh;padding:1.5vh 1.8vw;background:rgba(229,225,56,.1);border-left:5px solid var(--yellow);border-radius:0 8px 8px 0;font-size:1.7vw;line-height:1.45;color:var(--off);}
+.b1-note strong{color:var(--yellow);}
+.b1-list{display:flex;flex-direction:column;gap:1.6vh;}
+.b1-list li{list-style:none;position:relative;padding-left:2.8vw;font-size:1.85vw;line-height:1.4;color:rgba(237,237,237,.92);}
+.b1-list li::before{content:'';position:absolute;left:0;top:.9vw;width:1.5vw;height:4px;background:var(--yellow);}
+.b1-list li strong{color:var(--yellow);}
+.b1-list.no li::before{background:rgba(237,237,237,.45);}
+.b1-agenda{width:100%;border-collapse:collapse;}
+.b1-agenda td{text-align:center;padding:1.2vh 1vw;font-size:1.85vw;border-bottom:1px solid var(--line);color:rgba(237,237,237,.92);}
+.b1-agenda td:first-child{font-family:var(--mono);color:var(--yellow);width:12vw;white-space:nowrap;}
+.b1-agenda.full td{text-align:left;font-size:2.15vw;padding:1.3vh 1.4vw;}
+.b1-agenda.full td:first-child{width:15vw;}
+.b1-agenda tr.hl td{background:rgba(229,225,56,.1);font-weight:700;}
+.b1-agenda td small{color:var(--muted);font-size:1.1vw;}
+.b1-flow{display:flex;align-items:stretch;justify-content:center;gap:1vw;}
+.b1-node{flex:1;background:rgba(237,237,237,.05);border:2px solid rgba(237,237,237,.16);border-radius:14px;padding:2.6vh 1.2vw;text-align:center;display:flex;flex-direction:column;gap:1vh;align-items:center;justify-content:center;}
+.b1-node.y{background:rgba(229,225,56,.05);border-color:var(--yellow);}
+.b1-node .ic{font-size:3.4vw;line-height:1;}
+.b1-node .t{font-family:var(--serif);font-weight:900;font-size:1.9vw;}
+.b1-node .s{font-size:1.2vw;line-height:1.35;opacity:.85;}
+.b1-arrow{align-self:center;font-size:2.6vw;color:var(--yellow);font-weight:900;}
+.b1-loop{margin-top:2.6vh;text-align:center;font-family:var(--serif);font-weight:900;font-size:1.8vw;color:var(--yellow);}
+.b1-timerlayout{display:grid;grid-template-columns:1.25fr 1fr;gap:3vw;align-items:center;}
+.b1-timerbox{background:var(--navy-deep);border:2px solid rgba(229,225,56,.45);border-radius:16px;padding:3.4vh 2vw;text-align:center;}
+.tm{font-family:var(--mono);font-weight:500;font-size:6.6vw;line-height:1;letter-spacing:.02em;color:var(--yellow);margin:1vh 0;}
+.tm.warn{color:#ff6b6b;}
+.timer-btns{display:flex;gap:1vw;margin-top:1.6vh;justify-content:center;}
+.timer-btn{font-family:var(--mono);font-size:1.05vw;text-transform:uppercase;letter-spacing:.08em;font-weight:700;background:var(--yellow);color:var(--navy);border:2px solid var(--navy);border-radius:8px;padding:1vh 1.9vw;cursor:pointer;}
+.timer-btn.ghost{background:transparent;color:var(--off);border-color:rgba(237,237,237,.3);}
+.b1-check{display:flex;flex-direction:column;gap:1.5vh;}
+.b1-check li{list-style:none;position:relative;padding-left:3.2vw;font-size:1.85vw;line-height:1.35;color:rgba(237,237,237,.92);}
+.b1-check li::before{content:'';position:absolute;left:0;top:.2vw;width:1.7vw;height:1.7vw;border:3px solid var(--yellow);border-radius:5px;}
+.b1-mock{background:#f7f7f2;border-radius:14px;border:3px solid var(--yellow);padding:1.8vh 1.4vw;color:var(--navy);box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.b1-mock .bar{height:1.2vh;background:var(--navy);border-radius:4px;width:42%;margin-bottom:1.4vh;}
+.b1-mock .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.7vw;margin-bottom:1.6vh;}
+.b1-mock .kpi{background:#fff;border:1px solid rgba(17,31,117,.15);border-radius:7px;padding:.8vh .6vw;}
+.b1-mock .kpi i{display:block;font-style:normal;font-size:.7vw;opacity:.6;font-family:var(--mono);}
+.b1-mock .kpi b{font-family:var(--serif);font-size:1.5vw;}
+.b1-mock .charts{display:grid;grid-template-columns:1fr 1fr;gap:.8vw;}
+.b1-mock .ch{background:#fff;border:1px solid rgba(17,31,117,.15);border-radius:7px;height:17vh;display:flex;align-items:flex-end;gap:.5vw;padding:1vh .8vw;}
+.b1-mock .ch span{flex:1;background:var(--navy);border-radius:3px 3px 0 0;}
+.b1-mock .ch.line{align-items:center;}
+.b1-mock .ch.line svg{width:100%;height:100%;}
+.b1-qr{display:flex;gap:3vw;justify-content:center;align-items:flex-start;margin-top:1vh;}
+.b1-qr div{text-align:center;font-size:1.25vw;line-height:1.35;color:var(--navy);}
+.b1-qr img{height:19vh;width:auto;display:block;margin:0 auto 1vh;background:#fff;padding:.6vh;border-radius:8px;}
+.b1-qr strong{display:block;font-family:var(--serif);font-weight:900;font-size:1.5vw;}
+.b1-photo{max-width:100%;max-height:56vh;border-radius:12px;border:3px solid var(--yellow);box-shadow:0 10px 30px rgba(0,0,0,.35);display:block;}
+.b1-cap{font-size:1.15vw;color:var(--muted);margin-top:1vh;text-align:center;line-height:1.35;}
+.ph{background:#fdf8c2;color:var(--navy);padding:0 .35em;border-radius:4px;font-weight:700;}
+
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<div class="slide active"><div class="awning thin"></div>
+<div class="s-title">
+  <img class="lockup" alt="BuiltSmall" src="lockup_lite.png" style="height:24vh;margin-bottom:2vh;">
+  <div class="eyebrow">BuiltSmall &middot; Build 102</div>
+  <h1 style="font-size:4.9vw;line-height:1.04;">AI Build Sessions<br>for <em>Small Business</em></h1>
+  <div class="sub">Build a sales dashboard with AI, put it on the internet, and fix it live.</div>
+  <div class="tagline">BuiltSmall, for All</div>
+  <div class="meta-row">
+    <div class="meta-item"><strong>Two hours</strong><span>Build, ship, fix</span></div>
+    <div class="meta-item"><strong>No coding needed</strong><span>Start from zero</span></div>
+    <div class="meta-item"><strong>Bring a laptop</strong><span>We help you set up</span></div>
+  </div>
+  <div class="poweredby"><span>Powered by</span><img alt="Welcome to Chinatown" src="wtc_lite.png"></div>
+</div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Welcome</div><h2>Who we are</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:auto 1fr;gap:5vw;align-items:center;"><div style="display:flex;align-items:center;justify-content:center;"><img src="wtc_lite.png" alt="Welcome to Chinatown" style="height:30vh;width:auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.35));"></div><ul class="b1-list" style="gap:2.6vh;"><li style="font-size:1.9vw;"><strong>Welcome to Chinatown</strong> supports small businesses across New York.</li><li style="font-size:1.9vw;">New York State named us the <strong>AI Specialist Entrepreneur Assistance Center.</strong></li><li style="font-size:1.9vw;"><strong>BuiltSmall</strong> is our AI program: training, tools, and support, all free.</li></ul></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Before we start</div><h2>What this session is</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two"><div class="b1-card"><div class="b1-k">Build 101 &middot; Foundations</div><div class="b1-h">Learn to ask.</div><div class="b1-p">What AI is, how to prompt it well, and how to find work worth handing off.</div></div><div class="b1-card"><div class="b1-k">Build 102 &middot; Build</div><div class="b1-h">Learn to build.</div><div class="b1-p">Turn a real task into a working tool, put it online, and keep improving it.</div></div></div><div class="b1-note"><strong>Today is both.</strong> A fast recap of how to prompt, then most of our time building.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Before we start</div><h2>Who this is for</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two"><div class="b1-card"><div class="b1-k">This is for you if</div><ul class="b1-list" style="margin-top:1vh;"><li>You run a <strong>small business</strong>, or want to start one</li><li>You have <strong>foundational AI knowledge</strong> and already use AI in your business</li><li>You are not using <strong>advanced workflows</strong> yet</li><li>You do <strong>not</strong> need coding experience</li></ul></div><div class="b1-card"><div class="b1-k">Hands on keyboard</div><ul class="b1-list" style="margin-top:1vh;"><li>You will be <strong>building the whole time.</strong> Bring your laptop.</li><li>Need the basics first? Go to <strong>builtsmall.ai</strong> and register for our <strong>Foundations</strong> session.</li></ul></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Today's promise</div><h2>By the end, you will have</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-three"><div class="b1-card"><div class="b1-k">01</div><div class="b1-h">Built</div><div class="b1-p">A working sales dashboard that you made with AI.</div></div><div class="b1-card"><div class="b1-k">02</div><div class="b1-h">Iterated</div><div class="b1-p">Features, colors, and a logo. You changed it and checked it in real time.</div></div><div class="b1-card"><div class="b1-k">03</div><div class="b1-h">Shipped</div><div class="b1-p">Live on the internet at your own link, with a fix you made on the live site.</div></div></div><div class="b1-note">You will not just <strong>make</strong> a dashboard. You will <strong>ship</strong> it, and learn how to keep improving it.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Today</div><h2>The next two hours</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style="justify-content:center;"><table class="b1-agenda full"><tr><td>10:00</td><td>Welcome and BuiltSmall</td></tr><tr><td>10:05</td><td>Setup check-in: accounts and tools</td></tr><tr><td>10:20</td><td>Foundations recap: how to prompt</td></tr><tr><td>10:25</td><td>Section 1: The BuiltSmall method, find your PITA</td></tr><tr><td>10:42</td><td>Section 2: Building with AI</td></tr><tr class="hl"><td>10:52</td><td>Section 3: Build a dashboard with AI and ship it</td></tr><tr class="hl"><td>11:17</td><td>Make it yours</td></tr><tr class="hl"><td>11:25</td><td>Ship it: GitHub and Vercel</td></tr><tr class="hl"><td>11:50</td><td>Fix it live, show and tell</td></tr></table></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Setup check-in</div><h2>Two accounts, one login</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><ul class="b1-steps"><li><strong>Make a GitHub account.</strong> Go to <code>github.com/signup</code>. Use an email you can open right now.</li><li><strong>Make a Vercel account.</strong> Go to <code>vercel.com/signup</code>, then choose <strong>Continue with GitHub.</strong> Pick the free (Hobby) plan.</li><li><strong>Use the same email everywhere.</strong> Your GitHub email and your computer's git email must match, or your site will not update.</li></ul><div class="b1-note">Stuck? <strong>Raise your hand.</strong> A volunteer will come to you.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Setup check-in</div><h2>Four things on your computer</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-grid2x2"><div class="b1-card"><div class="b1-k">1 &middot; A desktop app</div><div class="b1-h">Claude or ChatGPT</div><div class="b1-p">Download the <strong>Claude desktop app</strong> or the <strong>ChatGPT desktop app</strong>, and sign in. Claude Code needs a paid plan (<strong>Pro</strong>).</div></div><div class="b1-card"><div class="b1-k">2 &middot; Node.js</div><div class="b1-h">nodejs.org</div><div class="b1-p">Download the <strong>LTS</strong> version. Check it: <code>node --version</code>. If you see a number, you have it.</div></div><div class="b1-card"><div class="b1-k">3 &middot; Git</div><div class="b1-h">Saves your versions</div><div class="b1-p"><strong>Mac:</strong> usually already there. Check: <code>git --version</code>. <strong>Windows:</strong> download from <code>git-scm.com</code>.</div></div><div class="b1-card"><div class="b1-k">4 &middot; GitHub CLI</div><div class="b1-h">cli.github.com</div><div class="b1-p">Click Download, install, then run <code>gh auth login</code>. Choose GitHub.com, HTTPS, <strong>yes</strong>, and log in with the browser.</div></div></div><div class="b1-note">After installing anything, <strong>close and reopen Terminal and your desktop app.</strong></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Setup check-in</div><h2>Fifteen minutes to get set up</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-timerlayout"><div class="b1-timerleft"><ul class="b1-check"><li>GitHub account made</li><li>Vercel account made with GitHub</li><li>Claude or ChatGPT desktop app signed in</li><li>Node and Git installed</li><li><code style="font-family:var(--mono);background:var(--navy-deep);color:var(--yellow);padding:.1em .4em;border-radius:5px;">gh auth login</code> finished</li></ul><div class="b1-note">Not done yet? Keep going while we start. <strong>A volunteer will catch you up.</strong></div></div><div class="b1-timerbox"><div class="b1-k">Time</div><div class="tm" id="tm1" data-sec="900">15:00</div><div class="timer-btns"><button class="timer-btn" onclick="tmStart('tm1')">Start</button><button class="timer-btn ghost" onclick="tmReset('tm1')">Reset</button></div></div></div></div></div>
+
+<div class="slide">
+<div class="awning thin"></div>
+<div class="hdr"><div><div class="eyebrow">Build 101 recap &middot; the core principle</div><h2>Using AI effectively</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div>
+<div class="body">
+<div class="ws-grid">
+  <div class="ws-card isnot">
+    <div class="ws-label">Vague ask</div>
+    <div style="font-family:var(--mono);font-size:1.5vw;color:rgba(237,237,237,.8);background:var(--navy-deep);border-radius:8px;padding:1.8vh 1.6vw;line-height:1.5;">"Write me a caption."</div>
+    <div style="font-size:1.5vw;color:rgba(237,237,237,.7);line-height:1.45;margin-top:1vh;">A generic caption that could belong to any business.</div>
+  </div>
+  <div class="ws-card is">
+    <div class="ws-label">Specific ask</div>
+    <div style="font-family:var(--mono);font-size:.98vw;color:var(--off);background:var(--navy-deep);border:2px solid rgba(229,225,56,.5);border-radius:8px;padding:1.5vh 1.4vw;line-height:1.45;text-align:left;">
+      <div><strong>Role &amp; goal:</strong> You are my social media manager. Write an Instagram caption for my tea shop's new jasmine milk tea.</div>
+      <div style="margin-top:.7vh;"><strong>Steps:</strong> Lead with the flavor, say it is new this week, end with a call to visit.</div>
+      <div style="margin-top:.7vh;"><strong>Output:</strong> Friendly tone, under 30 words, in English and Chinese.</div>
+      <div style="margin-top:.7vh;"><strong>Eval:</strong> Check it reads naturally in both languages.</div>
+    </div>
+    <div style="font-size:1.5vw;color:rgba(237,237,237,.9);line-height:1.45;margin-top:1vh;">A caption you can actually post.</div>
+  </div>
+</div>
+<div style="margin-top:2.6vh;text-align:center;font-family:var(--serif);font-weight:900;font-size:1.9vw;color:var(--yellow);line-height:1.2;">The quality of your input sets the quality of your output.</div>
+</div>
+</div>
+
+<div class="slide">
+<div class="awning thin"></div>
+<div class="hdr"><div><div class="eyebrow">Build 101 recap &middot; how to ask</div><h2>The prompt framework</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div>
+<div class="body">
+<table class="pt">
+  <thead><tr><th>Part</th><th>What to do</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Role and Goal</td><td>Tell AI who it is and what to accomplish</td><td>You are my bookkeeper. Sort my expenses for last month.</td></tr>
+    <tr><td>Steps</td><td>Break the task into clear numbered steps</td><td>Step 1, group by category. Step 2, total each one. Step 3, flag anything unusual.</td></tr>
+    <tr><td>Output</td><td>Say exactly what you want back</td><td>Give me a table I can paste into a spreadsheet.</td></tr>
+    <tr><td>Eval</td><td>Ask AI to check its own work</td><td>Confirm every line is counted once and the totals add up.</td></tr>
+  </tbody>
+</table>
+</div>
+</div>
+
+<div class="slide "><div class="awning thin"></div><div class="section-inner"><div class="sec-num">01</div><div class="sec-text"><div class="badge">Section one</div><h2>The BuiltSmall method</h2><p>Find the task that drains your week, check that it fits AI, then build for it.</p></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">The method</div><h2>Start with the task that drains your week</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1.15fr 1fr;align-items:center;gap:3.4vw;"><div><div class="b1-k" style="margin-bottom:1.6vh;">We start with the problem, not the technology</div><div class="b1-big">Start with the work you would <em>hand off in a second</em> if you could.</div><div class="b1-sub" style="margin-top:2.2vh;">The repeating, draining tasks that eat your time.</div></div><div class="b1-card"><div class="b1-k">For example</div><ul class="b1-list" style="margin-top:1vh;"><li>Reconciling sales</li><li>Sorting receipts</li><li>Reordering stock</li><li>Writing the same caption again</li></ul></div></div></div></div>
+
+<div class="slide">
+<div class="awning thin"></div>
+<div class="hdr"><div><div class="eyebrow">Is it a job for AI</div><h2>Three checks</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div>
+<div class="body">
+<div class="filter-cards">
+  <div class="filter-card">
+    <div class="filter-num">1</div>
+    <div class="filter-title">Procedure</div>
+    <div class="filter-sub">Can you write down the steps?</div>
+    <div class="filter-pass"><span class="yes"><strong>Yes:</strong> sorting receipts</span><span class="no"><strong>No:</strong> choosing a business partner</span></div>
+  </div>
+  <div class="filter-card">
+    <div class="filter-num">2</div>
+    <div class="filter-title">Repetition</div>
+    <div class="filter-sub">Does it repeat in the same shape?</div>
+    <div class="filter-pass"><span class="yes"><strong>Yes:</strong> a weekly reorder email</span><span class="no"><strong>No:</strong> a one-time legal fight</span></div>
+  </div>
+  <div class="filter-card">
+    <div class="filter-num">3</div>
+    <div class="filter-title">Risk</div>
+    <div class="filter-sub">Low risk, let AI run. High risk, AI drafts and you check.</div>
+    <div class="filter-pass"><span class="yes"><strong>Low:</strong> a draft caption</span><span class="no"><strong>High:</strong> filing your taxes</span></div>
+  </div>
+</div>
+<div class="filter-footer">Passes all three? <strong>That is where you start.</strong></div>
+</div>
+</div>
+
+<div class="slide">
+<div class="awning thin"></div>
+<div class="hdr"><div><div class="eyebrow">Name it in one line</div><h2>The problem statement</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body">
+<div class="bigstate">
+  <div class="lead">My pain point is that <em>[the task]</em>.<br><span style="color:rgba(237,237,237,.25);">If I had <em style="color:rgba(237,237,237,.25);font-style:normal;">[a better way]</em>,<br>I would <em style="color:rgba(237,237,237,.25);font-style:normal;">[the impact]</em>.</span></div>
+  <div class="cap">Start with the problem. The greyed-out half, the solution, comes after you run the filters.</div>
+</div>
+</div>
+</div>
+
+<div class="slide">
+<div class="awning thin"></div>
+<div class="hdr"><div><div class="eyebrow">A real example &middot; Soft Swerve</div><h2>Meet Jason</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div>
+<div class="body">
+<div class="ss-layout">
+  <div class="ss-context">
+    <div class="ss-person">
+      <div class="ss-photo"><img src="jason.jpg" alt="Jason and Michael, Soft Swerve" onerror="this.style.display='none';this.parentElement.innerHTML='JL';"></div>
+      <div class="ss-person-text">
+        <h3>Soft Swerve Ice Cream</h3>
+        <div class="who">Jason Liu &amp; Michael Tsang, co-founders &middot; 6 NYC locations</div>
+      </div>
+    </div>
+    <p class="problem"><strong>He came to us with a pain point:</strong> 6 hours a month reconciling tip wages for part-time staff across six stores, and a vague sense that he should understand his finances better.</p>
+    <p class="problem">From there he worked out how to build a tool to solve it, and then he built his dashboard.</p>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;">
+    <img src="jason.jpg" alt="Jason and Michael at Soft Swerve" style="height:60vh;width:auto;max-width:100%;object-fit:cover;border-radius:14px;border:3px solid var(--yellow);display:block;box-shadow:0 10px 30px rgba(0,0,0,.35);" onerror="this.style.height='auto';this.style.padding='4vh 3vw';this.style.background='rgba(237,237,237,.04)';this.style.borderStyle='dashed';this.style.fontFamily='var(--mono)';this.alt='';this.replaceWith(Object.assign(document.createElement('div'),{textContent:'save photo as jason.jpg',style:'font-family:var(--mono);color:rgba(237,237,237,.45);border:3px dashed rgba(237,237,237,.18);border-radius:14px;padding:6vh 4vw;'}));">
+  </div>
+</div>
+</div>
+</div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">A real example &middot; Soft Swerve</div><h2>Jason's PITA</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-card" style="padding:4.4vh 3vw;gap:2.4vh;"><div class="b1-big" style="font-size:2.9vw;line-height:1.35;">My pain point is that I spend <em>6 hours a month reconciling tip wages</em> for part-time staff across 6 stores.</div><div class="b1-big" style="font-size:2.9vw;line-height:1.35;color:rgba(237,237,237,.85);">If I had <em>a dashboard that did it</em>, I would <em>get those hours back</em> and see sales in real time.</div></div><div class="b1-note">Specific task. Real number. Real outcome. <strong>That is a PITA you can build for.</strong></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Your turn &middot; Section 1</div><h2>Find your PITA</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-timerlayout"><div class="b1-timerleft"><ul class="b1-steps"><li>Pick <strong>one task</strong> you do every week.</li><li>Write the <strong>steps</strong> as they really happen.</li><li>Mark the step that is <strong>slowest</strong> or most repetitive.</li><li>Fill in: <strong>My pain point is that ___. If I had ___, I would ___.</strong></li></ul><div class="b1-note">Use the <strong>PITA Canvas</strong> handout. Stuck? Ask your neighbor.</div></div><div class="b1-timerbox"><div class="b1-k">Time</div><div class="tm" id="tm6" data-sec="300">5:00</div><div class="timer-btns"><button class="timer-btn" onclick="tmStart('tm6')">Start</button><button class="timer-btn ghost" onclick="tmReset('tm6')">Reset</button></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Jason's dashboard</div><h2>Flavor performance, by location</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style="align-items:center;justify-content:center;padding-top:2.4vh;"><img class="b1-photo" style="max-width:90vw;max-height:64vh;" src="jason_flavors.png" alt="Flavor performance dashboard"><div class="b1-cap" style="font-size:1.35vw;">Which flavors are growing, which are lagging. Per shop.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Jason's dashboard</div><h2>Sales by day and hour</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style="align-items:center;justify-content:center;padding-top:2.4vh;"><img class="b1-photo" style="max-width:90vw;max-height:64vh;" src="jason_heatmap.png" alt="Sales heatmap dashboard"><div class="b1-cap" style="font-size:1.35vw;">Friday and Saturday nights carry the week. Now staffing matches the curve.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">A real example &middot; NYC Plant Market</div><h2>NYC Plant Market</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style="align-items:center;justify-content:center;padding-top:2.4vh;"><img class="b1-photo" style="max-width:90vw;max-height:64vh;" src="plant_market.jpg" alt="NYC Plant Market, April 2026"><div class="b1-cap" style="font-size:1.3vw;">NYC Plant Market, April 2026. Photo: Chris Gampat, via longislandcityqueens.com</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">A real example &middot; NYC Plant Market</div><h2>Meet Nigel</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1.05fr 1fr;align-items:center;gap:3vw;"><div><div style="display:flex;align-items:center;gap:1.6vw;margin-bottom:2.2vh;"><img src="nigel.jpg" alt="Nigel, founder of NYC Plant Market" style="height:17vh;width:17vh;object-fit:cover;border-radius:50%;border:3px solid var(--yellow);box-shadow:0 8px 24px rgba(0,0,0,.35);"><div><div class="b1-h" style="font-size:2.2vw;">Nigel</div><div class="b1-sub" style="font-size:1.4vw;">Founder, NYC Plant Market</div></div></div><div class="b1-big" style="font-size:2.1vw;">Seven market dates. <em>57 vendors.</em> All by hand.</div><ul class="b1-list" style="margin-top:2vh;"><li>Equipment, space, billing, and volunteers lived in <strong>spreadsheets and email.</strong></li><li>After training, Nigel <strong>built his own market dashboard</strong> from scratch.</li><li>He is <strong>not a developer.</strong></li></ul></div><div><img class="b1-photo" src="nigel_dates.png" alt="NYC Plant Market dashboard"><div class="b1-cap">Date breakdown: vendor counts, capacity, and equipment needed per market.</div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">A real example &middot; NYC Plant Market</div><h2>The full system</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="align-items:start;"><div><img class="b1-photo" style="max-height:46vh;" src="nigel_roster.png" alt="Vendor roster"><div class="b1-cap">Vendor roster: categories, dates, fees, equipment, status.</div></div><div><img class="b1-photo" style="max-height:46vh;" src="nigel_billing.png" alt="Billing tracker"><div class="b1-cap">Billing tracker: revenue by date, invoicing, payment plans.</div></div></div><div class="b1-note">Not a template. <strong>He described the problem, built the tool, and it runs his market every month.</strong></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="section-inner"><div class="sec-num">02</div><div class="sec-text"><div class="badge">Section two</div><h2>Building with AI</h2><p>You describe it. The AI writes the code. You steer.</p></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Vibe coding</div><h2>What is vibe coding?</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1.05fr 1fr;align-items:center;gap:3vw;"><div><div class="b1-big">You describe what you want in plain language, and the AI <em>writes the code.</em></div><div class="b1-sub" style="margin-top:2vh;">You say what you want, run it, look at it, and ask for changes. The term was coined by Andrej Karpathy in 2025.</div><div class="b1-note">Great for a first version. <strong>You stay the editor</strong>: you decide what &ldquo;right&rdquo; looks like.</div></div><div style="display:flex;justify-content:center;"><img class="b1-photo" style="max-height:58vh;" src="karpathy-vibe-coding.png" alt="Andrej Karpathy post coining vibe coding"></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">The tools</div><h2>Coding tools, different names</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-three"><div class="b1-card"><div class="b1-k">Anthropic</div><div class="b1-h">Claude Code</div><div class="b1-p">Runs in the Claude desktop app.<br>Context file: <code>CLAUDE.md</code></div></div><div class="b1-card"><div class="b1-k">OpenAI</div><div class="b1-h">Codex</div><div class="b1-p">OpenAI's coding agent.<br>Context file: <code>AGENTS.md</code></div></div><div class="b1-card"><div class="b1-k">Google</div><div class="b1-h">Gemini CLI and Antigravity</div><div class="b1-p">Google's coding tools.<br>Context file: <code>GEMINI.md</code> or <code>AGENTS.md</code></div></div></div><div class="b1-note">Today, use <strong>Claude</strong> or <strong>ChatGPT.</strong> They all read your files, write code, and run it. <strong>Learn one and the others feel familiar.</strong></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Tool settings</div><h2>Modes: how much it does before asking</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-four"><div class="b1-card"><div class="b1-k">Think first</div><div class="b1-h">Plan</div><div class="b1-p">It maps out the approach and touches nothing.</div></div><div class="b1-card"><div class="b1-k">Asks every time</div><div class="b1-h">Ask first</div><div class="b1-p">It asks before editing files or running commands.</div></div><div class="b1-card y"><div class="b1-k">Use today</div><div class="b1-h">Accept edits</div><div class="b1-p">It accepts file changes, but still asks before running other commands.</div></div><div class="b1-card"><div class="b1-k">Careful</div><div class="b1-h">Run on its own</div><div class="b1-p">It runs without routine prompts. Use rarely, and with care.</div></div></div><div class="b1-note">Names differ by tool. In <strong>Claude Code</strong> these are <strong>Plan, Manual, Accept edits, and Auto.</strong> Older versions said Ask permissions and Auto accept edits.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">The context file</div><h2>Your project's brain: the .md file</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1.2fr 1fr;align-items:center;gap:3.4vw;"><div style="display:flex;flex-direction:column;gap:3.6vh;"><div class="b1-big" style="font-size:2.2vw;line-height:1.3;">A plain-language file your coding tool <em>reads before every step.</em></div><div class="b1-sub">So it always knows your goal, your rules, and your plan.</div><div class="b1-sub">You do not hand-write it. The AI drafts it from your prompt, then you edit.</div></div><div style="display:flex;flex-direction:column;gap:1.6vh;"><div class="b1-card" style="padding:1.8vh 1.6vw;"><div class="b1-k">Claude Code</div><div class="b1-h" style="font-family:var(--mono);font-size:2vw;">CLAUDE.md</div></div><div class="b1-card" style="padding:1.8vh 1.6vw;"><div class="b1-k">Codex and many others</div><div class="b1-h" style="font-family:var(--mono);font-size:2vw;">AGENTS.md</div></div><div class="b1-card" style="padding:1.8vh 1.6vw;"><div class="b1-k">Gemini</div><div class="b1-h" style="font-family:var(--mono);font-size:2vw;">GEMINI.md</div></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">The context file</div><h2>What goes inside</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-three"><div class="b1-card"><div class="b1-k">What</div><div class="b1-h">Tool and structure</div><div class="b1-p">What it is built with, how files are organized, the key pieces.</div></div><div class="b1-card"><div class="b1-k">Why</div><div class="b1-h">Purpose and function</div><div class="b1-p">What each part does, who uses it, the real-world goal.</div></div><div class="b1-card"><div class="b1-k">How</div><div class="b1-h">Standards and rules</div><div class="b1-p">Your rules, how to test it, and what it must never do.</div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="section-inner"><div class="sec-num">03</div><div class="sec-text"><div class="badge">Section three</div><h2>Build Session</h2><p>Build a dashboard with AI and ship it.</p></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Today's build</div><h2>A simple sales data dashboard</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1fr 1.15fr;align-items:center;gap:3vw;"><div><div class="b1-big" style="font-size:2.3vw;">We are building a simple <em>sales data dashboard.</em></div><div class="b1-sub" style="margin-top:2.4vh;">It will show your sales, filter by store and date, and do whatever you want it to do, <strong>based on your md file.</strong></div><div class="b1-cap" style="text-align:left;margin-top:2.4vh;">Sample file: <code>retail_store_data.csv</code>, 100 sales, messy on purpose.</div></div><div class="b1-mock"><div class="bar"></div><div class="kpis"><div class="kpi"><i>REVENUE</i><b>$3,825</b></div><div class="kpi"><i>ORDERS</i><b>100</b></div><div class="kpi"><i>AVG ORDER</i><b>$38</b></div><div class="kpi"><i>REFUNDS</i><b>$322</b></div></div><div class="charts"><div class="ch"><span style="height:80%"></span><span style="height:55%"></span><span style="height:68%"></span><span style="height:35%"></span><span style="height:48%"></span></div><div class="ch line"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><polyline fill="none" stroke="#111f75" stroke-width="2.5" points="0,32 20,24 40,28 60,14 80,18 100,6"/></svg></div></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">The context file</div><h2>Your md: our stack, your features</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1fr 1fr;gap:2.2vw;"><div class="b1-card"><div class="b1-k">Same for everyone</div><ul class="b1-list" style="margin-top:1vh;"><li><strong>Next.js, React, and Chart.js</strong></li><li>Everything runs <strong>in your browser</strong></li><li><strong>No database, no login.</strong> Nothing is stored.</li><li>Runs <strong>locally</strong> first, then we publish it</li></ul></div><div class="b1-card"><div class="b1-k">You choose</div><ul class="b1-list" style="margin-top:1vh;"><li>Which <strong>numbers</strong> to show</li><li>Which <strong>charts</strong></li><li>Which <strong>filters</strong></li><li>Anything else <strong>you want to track</strong></li></ul></div></div><div class="b1-note">Short on purpose: <strong>40 to 60 lines.</strong> A short, clear md builds better than a long one.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Step 1 &middot; Write your md</div><h2>Ask your AI to write it</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1.25fr 1fr;gap:1.6vw;align-items:start;"><div class="b1-code sm"><span class="lbl">Paste into a regular AI chat (Claude or ChatGPT). Attach the CSV.</span>I need to create a CLAUDE.md file (or AGENTS.md if I use Codex) for a new project.
+
+<em>Project:</em> Sales Data Dashboard
+<em>Purpose:</em> A dashboard for a small shop. I upload my sales file (CSV) and it shows my sales, refunds, and best sellers.
+<em>Tech Stack:</em> Next.js, React, Chart.js, no database. Everything runs in the browser. No login. Nothing is stored.
+<em>Rules:</em> It must run locally on my computer and be ready to publish on Vercel. Use the latest versions.
+
+<em>Features:</em>
+- Upload a CSV file (my sample file is attached)
+- Auto-clean inconsistent data (mixed dates, category names, missing fields)
+- Summary cards: total revenue, number of orders, average order, total refunds
+- Bar chart: sales by category
+- Line chart: sales by month
+- Table: top 10 items
+- Refund reasons breakdown
+- Filters: date range, store location
+
+Keep it 40-60 lines. Verify it covers all features when done.</div><div class="b1-card"><div class="b1-k">Your only job</div><div class="b1-h" style="font-size:1.9vw;">Work through the features.</div><ul class="b1-list" style="margin-top:1vh;gap:1vh;"><li style="font-size:1.55vw;"><strong>Keep</strong> the ones you want</li><li style="font-size:1.55vw;"><strong>Delete</strong> the ones you do not</li><li style="font-size:1.55vw;"><strong>Add</strong> your own</li></ul></div></div><div class="b1-note">Copy button is in your <strong>handout.</strong> Save it as <code>CLAUDE.md</code> (or <code>AGENTS.md</code>).</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Step 1 &middot; Write your md</div><h2>Five minutes to write your md</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-timerlayout"><div class="b1-timerleft"><ul class="b1-steps"><li>Open a <strong>regular AI chat</strong> and paste the prompt from your handout.</li><li>Attach <code>retail_store_data.csv</code> and edit the <strong>features list.</strong></li><li>Save the result as <strong>CLAUDE.md</strong> (or <strong>AGENTS.md</strong>) in your <code>sales-dashboard</code> folder.</li></ul><div class="b1-note">Save as plain text. <strong>The name must end in .md, not .txt.</strong> Easiest: ask your coding agent to create the file for you.</div></div><div class="b1-timerbox"><div class="b1-k">Time</div><div class="tm" id="tm2" data-sec="300">5:00</div><div class="timer-btns"><button class="timer-btn" onclick="tmStart('tm2')">Start</button><button class="timer-btn ghost" onclick="tmReset('tm2')">Reset</button></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Step 2 &middot; Build</div><h2>Hand it to your coding agent</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style="justify-content:center;"><div class="b1-code "><span class="lbl">Say this to your coding agent</span>Build the dashboard described in my CLAUDE.md or AGENTS.md file. Use the latest version of Next.js. This folder already has my md file and the sample CSV, so do not overwrite them. Ask me any questions before you start. When it is ready, run it <em>locally</em> so I can open it at <em>localhost:3000</em>.</div><div style="height:2.4vh"></div><ul class="b1-steps"><li>Open your coding tool and choose your <code>sales-dashboard</code> folder. In Claude: the <strong>Code</strong> tab, then <strong>Local</strong>. Pick a mode that accepts edits.</li><li>Open <code>localhost:3000</code> in your browser.</li><li><strong>Upload</strong> <code>retail_store_data.csv</code>. Revenue should read about <strong>$3,825</strong>, orders <strong>100</strong>.</li></ul><div class="b1-note">Your agent may ask to run commands. <strong>Say yes.</strong> If something breaks, <strong>paste the exact error</strong> back to it.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Step 2 &middot; Build</div><h2>Build your baseline dashboard</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-timerlayout"><div class="b1-timerleft"><ul class="b1-check"><li>Your coding agent built it and it runs <strong>locally</strong></li><li>It opens at <strong>localhost:3000</strong></li><li>You uploaded the CSV and see <strong>charts</strong></li></ul><div class="b1-note">Not running when time is up? A volunteer will give you the <strong>rescue project</strong> so you can still ship.</div></div><div class="b1-timerbox"><div class="b1-k">Time</div><div class="tm" id="tm3" data-sec="1200">20:00</div><div class="timer-btns"><button class="timer-btn" onclick="tmStart('tm3')">Start</button><button class="timer-btn ghost" onclick="tmReset('tm3')">Reset</button></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">When something breaks</div><h2>You are the editor, not the engineer</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two"><div class="b1-card y"><div class="b1-k">Say this</div><div class="b1-h">Paste the error</div><div class="b1-p">I got this error: <strong>[paste it exactly]</strong>. Please fix it.</div></div><div class="b1-card"><div class="b1-k">Or say this</div><div class="b1-h">Describe what you see</div><div class="b1-p">The chart is empty after I upload. Check the date cleaning and fix it.</div></div></div><div class="b1-note">Always paste the <strong>raw error message.</strong> Add <strong>one change at a time</strong>, then check it.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Make it yours</div><h2>Eight minutes to make it yours</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-timerlayout"><div class="b1-timerleft"><ul class="b1-list" style="gap:1.4vh;"><li><code style="font-family:var(--mono);background:var(--navy-deep);color:var(--yellow);padding:.1em .4em;border-radius:5px;">Add a chart showing sales by payment method.</code></li><li><code style="font-family:var(--mono);background:var(--navy-deep);color:var(--yellow);padding:.1em .4em;border-radius:5px;">Change the colors to green and cream.</code></li><li><code style="font-family:var(--mono);background:var(--navy-deep);color:var(--yellow);padding:.1em .4em;border-radius:5px;">Add my logo from logo.png to the header.</code></li><li><code style="font-family:var(--mono);background:var(--navy-deep);color:var(--yellow);padding:.1em .4em;border-radius:5px;">Add a button to download the filtered data.</code></li></ul><div class="b1-note"><strong>One change at a time.</strong> Put <code>logo.png</code> in your folder first.</div></div><div class="b1-timerbox"><div class="b1-k">Time</div><div class="tm" id="tm4" data-sec="480">8:00</div><div class="timer-btns"><button class="timer-btn" onclick="tmStart('tm4')">Start</button><button class="timer-btn ghost" onclick="tmReset('tm4')">Reset</button></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">How it works</div><h2>Three steps from your laptop to the web</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-flow"><div class="b1-node"><div class="ic">&#128187;</div><div class="t">Your coding agent</div><div class="s">Builds your dashboard on your computer</div></div><div class="b1-arrow">&rarr;</div><div class="b1-node"><div class="ic">&#128230;</div><div class="t">GitHub</div><div class="s">Stores your code and every change</div></div><div class="b1-arrow">&rarr;</div><div class="b1-node"><div class="ic">&#9729;</div><div class="t">Vercel</div><div class="s">Watches GitHub and publishes it</div></div><div class="b1-arrow">&rarr;</div><div class="b1-node y"><div class="ic">&#127760;</div><div class="t">Your link</div><div class="s">yourname.vercel.app</div></div></div><div class="b1-loop">Change it, push it, and the live site updates in about a minute.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Ship it &middot; Step 1</div><h2>Send it to GitHub</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style="justify-content:center;"><div class="b1-code "><span class="lbl">Say this to your coding agent</span>Create a new <em>private</em> GitHub repository called <em>sales-dashboard</em> under my GitHub account and push this project. Make sure my commits use my GitHub account's email. Make sure node_modules is not uploaded.</div><div class="b1-note">Check it worked: open <code>github.com</code>, go to your profile, and find <strong>sales-dashboard.</strong> Your code should be there.</div><div class="b1-note"><strong>Private</strong> is the safe habit, and Vercel can still publish it. Your agent will ask permission to run commands. <strong>Say yes.</strong> If it asks you to log in, that is the <code>gh auth login</code> from setup.</div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Ship it &middot; Step 2</div><h2>Publish it on Vercel</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><ul class="b1-steps"><li>Go to <code>vercel.com/new</code> and sign in with GitHub.</li><li>Find <strong>sales-dashboard</strong> in the list and click <strong>Import.</strong> If Vercel asks for access to GitHub, allow it.</li><li>Leave the settings as they are. Vercel knows it is Next.js.</li><li>Click <strong>Deploy.</strong></li><li>When it finishes, copy your short link: <strong>something.vercel.app</strong></li></ul><div class="b1-note">Open your link in a <strong>private window</strong> or on your phone. If it loads with no login, <strong>it is live.</strong></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Ship it</div><h2>Twenty-five minutes to go live</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-timerlayout"><div class="b1-timerleft"><ul class="b1-check"><li>Code is on <strong>GitHub</strong></li><li>Project imported in <strong>Vercel</strong></li><li>Short link opens in a <strong>private window</strong></li></ul><div class="b1-note">Stuck on GitHub or Vercel? <strong>Raise your hand.</strong> You will still leave with a live link.</div></div><div class="b1-timerbox"><div class="b1-k">Time</div><div class="tm" id="tm5" data-sec="1500">25:00</div><div class="timer-btns"><button class="timer-btn" onclick="tmStart('tm5')">Start</button><button class="timer-btn ghost" onclick="tmReset('tm5')">Reset</button></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Before you share it</div><h2>Three honest things</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-three"><div class="b1-card"><div class="b1-k">01</div><div class="b1-h">It is public</div><div class="b1-p">Anyone with the link can open it. <strong>Never upload real customer or financial data.</strong> Today is sample data only.</div></div><div class="b1-card"><div class="b1-k">02</div><div class="b1-h">Free is for practice</div><div class="b1-p">Vercel's free plan is for <strong>non-commercial use.</strong> For a real business site, use a paid plan or another host.</div></div><div class="b1-card"><div class="b1-k">03</div><div class="b1-h">Nothing is stored</div><div class="b1-p">Your dashboard keeps no data. Each visitor uploads their own file and it stays <strong>in their browser.</strong></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Fix it live</div><h2>Change it. Push it. Watch it update.</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style="justify-content:center;"><div class="b1-code "><span class="lbl">Pick one small change and say this to your coding agent</span><em>[Show the date range next to the title.]</em> Check that it still runs locally, then commit and push.</div><div style="height:2.4vh"></div><ul class="b1-steps"><li>Your coding agent makes the change and pushes it to GitHub.</li><li>Vercel notices and rebuilds. This takes about a minute.</li><li>Refresh your <strong>live link.</strong> Your change is on the internet.</li></ul><div class="b1-note">This is the loop you will use after today: <strong>ask, check, push, live.</strong></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Show and tell</div><h2>Show your live link</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1.1fr 1fr;align-items:center;gap:3vw;"><div><div class="b1-big">Show your link to <em>the room.</em></div><div class="b1-sub" style="margin-top:2vh;">Turn to a neighbor first. Then a few of you will share on the big screen. Tell us:</div><ul class="b1-list" style="margin-top:1.6vh;"><li>What <strong>change</strong> you made.</li><li>What you would <strong>add next.</strong></li></ul></div><div class="b1-card"><div class="b1-k">The first link</div><div class="b1-h">You published a website</div><div class="b1-p">Two hours ago this was a messy spreadsheet. Now it is a tool with <strong>your link on it.</strong></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Wrap up</div><h2>What you accomplished today</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two" style="grid-template-columns:1fr 1fr;gap:2.4vw;align-items:stretch;"><div class="b1-card"><div class="b1-k">Today</div><div class="b1-h">You shipped it</div><div class="b1-p">An AI-coded dashboard, now <strong>live</strong>, with features you changed in <strong>real time.</strong></div></div><div class="b1-card y"><div class="b1-k">Next step</div><div class="b1-h">Build your own tool</div><div class="b1-p">A bespoke tool that supports your <strong>business, your workflows, or even your personal life.</strong> <strong>Start small. Start with a PITA.</strong></div></div></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Keep building</div><h2>When you are ready for more</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-three"><div class="b1-card"><div class="b1-k">01</div><div class="b1-h">Keep improving</div><div class="b1-p">Same loop: <strong>ask, check, push.</strong> Your dashboard needs <strong>no database</strong> and no new tools. Vercel is enough.</div></div><div class="b1-card"><div class="b1-k">02</div><div class="b1-h">Save your data</div><div class="b1-p">Add a database like <strong>Supabase</strong> only when you want data to <strong>stay</strong> between visits or be shared.</div></div><div class="b1-card"><div class="b1-k">03</div><div class="b1-h">Your own address</div><div class="b1-p">Point a domain like <strong>yourbusiness.com</strong> at your project.</div></div></div><div class="b1-note">Before any <strong>real</strong> customer or financial data goes online, add a <strong>login.</strong> <strong>Next session, not today.</strong> When something breaks after today, open your coding agent, paste the error, and ask.</div></div></div>
+
+<div class="slide"><div class="awning thin"></div>
+<div class="s-title" style="padding-bottom:6vh;">
+  <div class="eyebrow">Thank you</div>
+  <h1 style="font-size:5vw;">You <em>built it.</em></h1>
+  <div class="sub" style="margin-bottom:2vh;">Shipped it. Fixed it. Keep going.</div>
+  <div class="b1-qr">
+    <div><img src="qr_programs.png" alt="Programs"><strong>Programs</strong>builtsmall.ai/programs</div>
+    <div><img src="qr_contact.png" alt="Updates"><strong>Stay in touch</strong>builtsmall.ai/contact</div>
+    <div><img src="qr_survey.png" alt="Survey"><strong>How did we do?</strong>Two minutes, anonymous</div>
+  </div>
+  <div class="poweredby"><span>Powered by</span><img alt="Welcome to Chinatown" src="wtc_lite.png"></div>
+</div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Backup slide</div><h2>Behind? Use the rescue project</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><ul class="b1-steps"><li>A volunteer gives you the <strong>rescue project</strong> link: <code>github.com/BryanWtC/builtsmall-sales-dashboard-rescue</code></li><li>On GitHub, click <strong>Fork</strong> to copy it to your account.</li><li>In Vercel (<code>vercel.com/new</code>): import <strong>your fork.</strong> Click <strong>Deploy.</strong></li><li>Then make <strong>one change</strong> to it like everyone else. You still leave with a live link.</li></ul><div class="b1-note">Nobody leaves without a live link. <strong>That is the promise.</strong></div></div></div>
+
+<div class="slide "><div class="awning thin"></div><div class="hdr"><div><div class="eyebrow">Backup slide</div><h2>Pushed, but nothing happened?</h2></div><img class="logo" alt="BuiltSmall" src="lockup_lite.png"></div><div class="body" style=""><div class="b1-two"><div class="b1-card y"><div class="b1-k">Most likely</div><div class="b1-h">Email mismatch</div><div class="b1-p">Vercel only deploys when the <strong>git email matches your GitHub email.</strong> It fails quietly.</div></div><div class="b1-card"><div class="b1-k">Say this to your coding agent</div><div class="b1-h">The fix</div><div class="b1-p">Check my git email against my GitHub account, fix it, and push again.</div></div></div><div class="b1-note">Also check: you opened the <strong>short link</strong> (<code>name.vercel.app</code>), not the long one. The long one can ask for a Vercel login.</div></div></div>
+</div>
+
+<div class="nav">
+  <button onclick="prev()" aria-label="Previous">&larr;</button>
+  <div class="slide-counter" id="ctr">1 / 37</div>
+  <button onclick="next()" aria-label="Next">&rarr;</button>
+</div>
+<div class="progress"><div class="progress-fill" id="prog" style="width:4%"></div></div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;
+let cur=0;
+function show(n){
+  slides[cur].classList.remove('active');
+  cur=(n+total)%total;
+  slides[cur].classList.add('active');
+  document.getElementById('ctr').textContent=(cur+1)+' / '+total;
+  document.getElementById('prog').style.width=((cur+1)/total*100)+'%';
+}
+function next(){show(cur+1);}
+function prev(){show(cur-1);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next();}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  if(e.key==='Home'){e.preventDefault();show(0);}
+  if(e.key==='End'){e.preventDefault();show(total-1);}
+});
+show(0);
+/* countdown timers */
+var tmState={};
+function tmFmt(s){var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x;}
+function tmStart(id){
+  var e=document.getElementById(id); if(!e) return;
+  var st=tmState[id]=tmState[id]||{rem:+e.dataset.sec,iv:null};
+  if(st.iv) return;
+  st.iv=setInterval(function(){
+    st.rem--;
+    if(st.rem<=0){clearInterval(st.iv);st.iv=null;e.textContent='Time!';e.classList.add('warn');return;}
+    e.textContent=tmFmt(st.rem); if(st.rem<=60) e.classList.add('warn');
+  },1000);
+}
+function tmReset(id){
+  var e=document.getElementById(id); if(!e) return;
+  var st=tmState[id]; if(st&&st.iv) clearInterval(st.iv);
+  tmState[id]=null; e.textContent=tmFmt(+e.dataset.sec); e.classList.remove('warn');
+}
+</script>
+</body>
+</html>

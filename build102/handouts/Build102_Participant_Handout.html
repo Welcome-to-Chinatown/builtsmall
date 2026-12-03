@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BuiltSmall Build 102: Your Step-by-Step Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#111f75; --navy2:#1a2a8a; --deep:#0a134a; --yellow:#e5e138; --yellow-soft:#f6f3a6;
+  --cream:#f4f2e8; --card:#ffffff; --ink:#111f75; --muted:#4a548a; --line:#d9d6c3; --ok:#1d7a46;
+  --serif:'Mulish',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif; --mono:'DM Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(17px,1.28vw,25px)}
+body{font-family:var(--body);background:var(--cream);color:var(--ink);line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--navy);font-weight:700}
+code{font-family:var(--mono);background:var(--deep);color:var(--yellow);padding:.08em .4em;border-radius:.3em;font-size:.88em;white-space:nowrap}
+
+/* top bar */
+.top{background:var(--navy2);color:#fff;display:flex;align-items:center;gap:1.2rem;padding:.7rem 1.6rem;border-bottom:5px solid var(--yellow);position:relative;flex-shrink:0}
+.top img{height:3.4rem;width:auto}
+.top .ttl{flex:1}
+.top .ttl small{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--yellow)}
+.top .ttl b{font-family:var(--serif);font-weight:900;font-size:1.25rem}
+.bar{height:.5rem;background:rgba(255,255,255,.18);border-radius:1rem;width:14rem;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yellow);width:0;transition:width .3s}
+.count{font-family:var(--mono);font-size:.8rem;min-width:6rem;text-align:right}
+.helpbtn{background:var(--yellow);color:var(--navy);border:0;border-radius:.6rem;font-family:var(--serif);font-weight:900;font-size:.95rem;padding:.6rem 1.1rem;cursor:pointer}
+
+/* layout */
+.wrap{flex:1;display:grid;grid-template-columns:17.5rem 1fr;min-height:0}
+.rail{background:#ebe8d6;border-right:2px solid var(--line);padding:1.2rem .9rem;overflow:auto}
+.rail h4{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:.9rem .5rem .4rem}
+.rail button{display:flex;gap:.6rem;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-radius:.6rem;padding:.55rem .6rem;font:inherit;font-size:.82rem;color:var(--ink);cursor:pointer;font-weight:600;line-height:1.25}
+.rail button .n{flex:0 0 1.5rem;height:1.5rem;border-radius:50%;background:#fff;border:2px solid var(--navy);font-family:var(--serif);font-weight:900;font-size:.72rem;display:flex;align-items:center;justify-content:center}
+.rail button small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);font-family:var(--mono)}
+.rail button.done .n{background:var(--navy);color:var(--yellow)}
+.rail button.cur{background:#fff;box-shadow:0 1px 6px rgba(17,31,117,.18)}
+.rail button.cur .n{background:var(--yellow);border-color:var(--navy)}
+.rail button.locked{opacity:.4;cursor:not-allowed}
+.rail button.locked .n::after{content:'\1F512';font-size:.62rem}
+.rail button.locked .n span{display:none}
+
+main{overflow:auto;padding:2.2rem 3.2rem 7rem}
+.step{display:none;max-width:78rem}
+.step.on{display:block}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+h1{font-family:var(--serif);font-weight:900;font-size:2.5rem;line-height:1.08;letter-spacing:-.01em;margin-bottom:.5rem}
+.lead{font-size:1.2rem;color:var(--muted);margin-bottom:1.4rem;max-width:60rem}
+.lead b,.lead strong{color:var(--ink)}
+p{font-size:1.1rem;margin-bottom:.8rem}
+.cards{display:grid;gap:1.1rem;grid-template-columns:1fr 1fr;margin:1rem 0}
+.cards.one{grid-template-columns:1fr}
+.cards.three{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1rem;padding:1.2rem 1.4rem}
+.card.key{border-color:var(--navy);box-shadow:0 0 0 3px rgba(229,225,56,.7)}
+.card h3{font-family:var(--serif);font-weight:900;font-size:1.35rem;margin-bottom:.4rem;display:flex;gap:.6rem;align-items:center}
+.card h3 .n{flex:0 0 2rem;height:2rem;border-radius:50%;background:var(--navy);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.card p,.card li{font-size:1.05rem}
+.card ul{margin-left:1.2rem}
+.check{display:block;margin-top:.6rem;padding:.55rem .8rem;border-left:5px solid var(--ok);background:#eaf5ee;border-radius:0 .5rem .5rem 0;font-size:.98rem}
+.check b{color:var(--ok)}
+.note{margin:1rem 0;padding:.9rem 1.2rem;border-left:6px solid var(--yellow);background:var(--yellow-soft);border-radius:0 .7rem .7rem 0;font-size:1.05rem}
+.warn{border-left-color:#c93535;background:#fbeaea}
+ol.steps{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:.9rem;margin:1rem 0}
+ol.steps li{counter-increment:s;position:relative;padding-left:3.2rem;font-size:1.15rem;min-height:2.3rem}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-.05rem;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--navy);color:var(--yellow);font-family:var(--serif);font-weight:900;display:flex;align-items:center;justify-content:center}
+
+/* prompt blocks */
+.prompt{position:relative;background:var(--deep);border:3px solid var(--navy);border-radius:1rem;margin:1rem 0 1.2rem;padding:2.9rem 1.4rem 1.2rem}
+.prompt .lbl{position:absolute;left:1.4rem;top:.8rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow)}
+.prompt pre{font-family:var(--mono);font-size:.98rem;line-height:1.55;color:#f1f0ea;white-space:pre-wrap;word-break:break-word}
+.prompt .copy{position:absolute;right:1rem;top:.65rem;background:var(--yellow);color:var(--navy);border:0;border-radius:.5rem;font-family:var(--serif);font-weight:900;font-size:.95rem;padding:.5rem 1.1rem;cursor:pointer}
+.prompt .copy.ok{background:#7be0a2}
+.ph{background:#fdf8c2;color:var(--navy);padding:0 .25em;border-radius:.25em;font-weight:700}
+.prompt .ph{background:rgba(229,225,56,.25);color:var(--yellow)}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0;background:var(--card);border-radius:.8rem;overflow:hidden}
+th{background:var(--navy);color:#fff;text-align:left;font-family:var(--serif);font-size:.95rem;padding:.7rem 1rem}
+td{padding:.75rem 1rem;border-top:1px solid var(--line);font-size:1.02rem;vertical-align:top}
+td:first-child{font-weight:800;white-space:nowrap}
+
+/* OS toggle */
+.os{display:inline-flex;border:3px solid var(--navy);border-radius:.8rem;overflow:hidden;margin:.2rem 0 .8rem}
+.os button{border:0;background:#fff;color:var(--navy);font-family:var(--serif);font-weight:900;font-size:1.05rem;padding:.55rem 1.6rem;cursor:pointer}
+.os button.on{background:var(--navy);color:var(--yellow)}
+body[data-os="mac"] .win, body[data-os="win"] .mac{display:none!important}
+
+/* bottom nav */
+.nav{position:fixed;left:17.5rem;right:0;bottom:0;background:linear-gradient(to top,var(--cream) 70%,rgba(244,242,232,0));padding:1.1rem 3.2rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;pointer-events:none}
+.nav button{pointer-events:auto;font-family:var(--serif);font-weight:900;font-size:1.2rem;border-radius:.9rem;padding:.8rem 2rem;cursor:pointer;border:3px solid var(--navy)}
+.nav .back{background:#fff;color:var(--navy)}
+.nav .next{background:var(--navy);color:var(--yellow)}
+.nav .next:disabled,.nav .back:disabled{opacity:.35;cursor:not-allowed}
+.nav .hint{font-size:.85rem;color:var(--muted);flex:1;text-align:center;font-family:var(--mono)}
+
+/* help drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(46rem,100%);background:var(--cream);border-left:6px solid var(--yellow);box-shadow:-12px 0 40px rgba(0,0,0,.3);transform:translateX(105%);transition:transform .25s;z-index:50;overflow:auto;padding:1.6rem 2rem 3rem}
+.drawer.open{transform:none}
+.drawer h2{font-family:var(--serif);font-weight:900;font-size:1.9rem;margin-bottom:.3rem}
+.drawer .x{position:absolute;right:1.2rem;top:1rem;background:var(--navy);color:var(--yellow);border:0;border-radius:.6rem;font-weight:900;font-size:1rem;padding:.4rem .9rem;cursor:pointer}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}.rail{display:none}.nav{left:0;padding:1rem}.cards,.cards.three{grid-template-columns:1fr}main{padding:1.4rem 1.2rem 7rem}.bar{display:none}h1{font-size:2rem}
+}
+@media print{
+  .top,.rail,.nav,.drawer,.helpbtn,.os{display:none!important}
+  html{font-size:11pt} body{background:#fff;display:block}
+  .wrap{display:block}main{overflow:visible;padding:0}
+  .step{display:block!important;page-break-after:always;max-width:none}
+  .prompt .copy{display:none}.prompt{border-color:#000}
+  body[data-os] .mac,body[data-os] .win{display:block!important}
+}
+</style>
+</head>
+<body data-os="mac">
+
+<header class="top">
+  <img src="lockup_lite.png" alt="BuiltSmall">
+  <div class="ttl"><small>BuiltSmall &middot; Build 102</small><b>Your step-by-step guide</b></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="count" id="count"></div>
+  <button class="helpbtn" onclick="openHelp()">Something broke?</button>
+</header>
+
+<div class="wrap">
+  <nav class="rail" id="rail" aria-label="Steps"></nav>
+  <main id="main">
+
+<!-- 1 -->
+<section class="step" data-title="Make two accounts" data-time="10:05">
+  <div class="eyebrow">Setup &middot; part 1 of 3</div>
+  <h1>Make two accounts</h1>
+  <p class="lead">One for storing your code, one for putting it on the internet. They use <strong>one login.</strong></p>
+  <div class="cards one">
+    <div class="card"><h3><span class="n">1</span>GitHub account</h3>
+      <p>Go to <code>github.com/signup</code>. It is free. Use <strong>one email you can open right now.</strong> GitHub emails you a code to verify it.</p>
+      <span class="check"><b>You know it worked when</b> you sign in at github.com and see your GitHub home page.</span></div>
+    <div class="card"><h3><span class="n">2</span>Vercel account</h3>
+      <p>Go to <code>vercel.com/signup</code> and click <strong>Continue with GitHub.</strong> Pick the free <strong>Hobby</strong> plan.</p>
+      <span class="check"><b>You know it worked when</b> <code>vercel.com/dashboard</code> opens and says Hobby.</span></div>
+    <div class="card key"><h3><span class="n">!</span>Use the same email everywhere</h3>
+      <p>Your GitHub email and your computer's email (in git) must match, or your site will not update. If your site ever "does nothing" later, <strong>check this first.</strong></p></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="step" data-title="Four things on your computer" data-time="10:05">
+  <div class="eyebrow">Setup &middot; part 2 of 3</div>
+  <h1>Four things on your computer</h1>
+  <div class="os" role="group" aria-label="Your computer"><button id="osmac" class="on" onclick="setOS('mac')">Mac</button><button id="oswin" onclick="setOS('win')">Windows</button></div>
+  <p class="lead"><strong>Terminal</strong> is the app where you type commands.
+    <span class="mac">Press <code>Cmd + Space</code>, type <code>Terminal</code>, press Enter.</span>
+    <span class="win">Press <code>Win + X</code> and choose <strong>Terminal</strong> (or Windows PowerShell, but not the one marked x86).</span></p>
+  <div class="cards">
+    <div class="card"><h3><span class="n">1</span>A desktop app</h3>
+      <p><strong>Claude:</strong> download from <code>claude.ai/download</code> and sign in. Claude Code needs a paid plan (<strong>Pro</strong>).</p>
+      <p><strong>ChatGPT:</strong> download the ChatGPT desktop app and sign in. Plus or higher is best. Free and Go plans include Codex but with limits.</p>
+      <span class="check"><b>Check:</b> in Claude, click the <strong>Code</strong> tab. You can choose <strong>Local</strong>.</span></div>
+    <div class="card"><h3><span class="n">2</span>Node.js</h3>
+      <p>Go to <code>nodejs.org</code> and download the <strong>LTS</strong> version. Your dashboard runs on it.</p>
+      <span class="check"><b>Check:</b> in Terminal type <code>node --version</code>. You see a number like v24. If you already see a number, skip the download.</span></div>
+    <div class="card"><h3><span class="n">3</span>Git</h3>
+      <p class="mac"><strong>Mac:</strong> usually already installed. If it offers to install developer tools, click Install.</p>
+      <p class="win"><strong>Windows:</strong> download from <code>git-scm.com</code> and install with the default choices.</p>
+      <span class="check"><b>Check:</b> in Terminal type <code>git --version</code>. You see a version number.</span></div>
+    <div class="card"><h3><span class="n">4</span>GitHub CLI</h3>
+      <p>Go to <code>cli.github.com</code> and click Download.
+        <span class="mac">Choose the file ending in <code>.pkg</code>.</span>
+        <span class="win">Choose the 64-bit <code>.msi</code>, or in PowerShell type <code>winget install --id GitHub.cli</code>.</span>
+        Then <strong>close and reopen Terminal</strong> and type <code>gh auth login</code>.</p>
+      <p>Choose: <strong>GitHub.com</strong>, then <strong>HTTPS</strong>, then <strong>Yes</strong> (authenticate Git), then <strong>Login with a web browser.</strong> Copy the code it shows and paste it in the browser.</p>
+      <span class="check"><b>Check:</b> type <code>gh auth status</code>. You see "Logged in to github.com".</span></div>
+  </div>
+  <div class="note">After installing anything, <strong>close and reopen Terminal and your desktop app.</strong> Stuck? Raise your hand and a volunteer will come to you.</div>
+</section>
+
+<!-- 3 -->
+<section class="step" data-title="Your project folder" data-time="10:05">
+  <div class="eyebrow">Setup &middot; part 3 of 3</div>
+  <h1>Make your project folder</h1>
+  <ol class="steps">
+    <li>Make a folder called <strong>sales-dashboard</strong> on your Desktop.</li>
+    <li>Download <strong>retail_store_data.csv</strong> into it. Open <a href="https://github.com/BryanWtC/builtsmall-sales-dashboard-rescue/blob/main/sample-data/retail_store_data.csv" target="_blank" rel="noopener">this page</a> and click the <strong>download</strong> button (the arrow icon at the top right of the file).</li>
+  </ol>
+  <span class="check"><b>You know it worked when</b> you open the <code>sales-dashboard</code> folder and see <code>retail_store_data.csv</code> inside.</span>
+  <div class="note">All three setup parts done? Tick them off with your volunteer, then click <strong>Next.</strong></div>
+</section>
+
+<!-- 4 -->
+<section class="step" data-title="How to prompt" data-time="10:20">
+  <div class="eyebrow">Build 101 recap</div>
+  <h1>How to ask AI</h1>
+  <p class="lead">A prompt is the message you type to the AI. Good prompts have four parts. Every prompt today follows them.</p>
+  <table>
+    <thead><tr><th>Part</th><th>What to do</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Role and Goal</td><td>Tell AI who it is and what to accomplish</td><td>You are my bookkeeper. Sort my expenses for last month.</td></tr>
+      <tr><td>Steps</td><td>Break the task into clear numbered steps</td><td>Step 1, group by category. Step 2, total each one. Step 3, flag anything unusual.</td></tr>
+      <tr><td>Output</td><td>Say exactly what you want back</td><td>Give me a table I can paste into a spreadsheet.</td></tr>
+      <tr><td>Eval</td><td>Ask AI to check its own work</td><td>Confirm every line is counted once and the totals add up.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 5 -->
+<section class="step" data-title="Find your PITA" data-time="10:25">
+  <div class="eyebrow">Section 1 &middot; 5 minutes</div>
+  <h1>Find your PITA</h1>
+  <p class="lead"><strong>PITA</strong> is the task that drains your week. Use the PITA Canvas. It is one page.</p>
+  <ol class="steps">
+    <li>Pick <strong>one task</strong> you do every week.</li>
+    <li>Write the <strong>steps</strong> as they really happen, not the ideal version.</li>
+    <li>Mark the step that is <strong>slowest</strong> or most repetitive.</li>
+    <li>Fill in: <strong>My pain point is that ___. If I had ___, I would ___.</strong></li>
+  </ol>
+  <p><a href="Build102_PITA_Canvas.html" target="_blank" rel="noopener" style="font-size:1.2rem">Open the PITA Canvas</a></p>
+  <div class="note">Stuck? Ask your neighbor. <strong>Keep your PITA.</strong> You will use it after today.</div>
+</section>
+
+<!-- 6 -->
+<section class="step" data-title="Write your md" data-time="10:52">
+  <div class="eyebrow">Build &middot; step 1 &middot; 5 minutes</div>
+  <h1>Write your md file</h1>
+  <p class="lead">An <strong>md file</strong> is a plain text instruction sheet your coding tool reads first. <code>CLAUDE.md</code> in Claude Code, <code>AGENTS.md</code> in Codex, Cursor, Copilot and many others, <code>GEMINI.md</code> in Gemini. You get an AI to write it for you.</p>
+  <ol class="steps">
+    <li>Open a <strong>regular AI chat</strong> (Claude or ChatGPT, not the coding tab). <strong>Attach</strong> <code>retail_store_data.csv</code> with the paperclip button.</li>
+    <li>Copy the prompt below and paste it. <strong>Your only job: work through the Features list.</strong> Keep what you want, delete what you do not, add your own.</li>
+    <li>The AI replies with the file in one code block. Copy it and save it as <code>CLAUDE.md</code> (or <code>AGENTS.md</code> if you use ChatGPT) in your <code>sales-dashboard</code> folder.</li>
+  </ol>
+  <div class="prompt"><span class="lbl">Prompt: paste into an AI chat, attach the CSV</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>I need to create a CLAUDE.md file (or AGENTS.md if I use Codex) for a new project.
+
+Project: Sales Data Dashboard
+Purpose: A dashboard for a small shop. I upload my sales file (CSV) and it shows my sales, refunds, and best sellers.
+Tech Stack: Next.js, React, Chart.js, no database. Everything runs in the browser. No login. Nothing is stored.
+Rules: It must run locally on my computer and be ready to publish on Vercel. Use the latest versions.
+
+Features:
+- Upload a CSV file (my sample file is attached)
+- Auto-clean inconsistent data (mixed dates, category names, missing fields)
+- Summary cards: total revenue, number of orders, average order, total refunds
+- Bar chart: sales by category
+- Line chart: sales by month
+- Table: top 10 items
+- Refund reasons breakdown
+- Filters: date range, store location
+
+Keep it 40-60 lines. Verify it covers all features when done.</pre></div>
+  <table>
+    <thead><tr><th>Feature ideas</th><th>Already in the prompt</th><th>Other ideas to add</th></tr></thead>
+    <tbody>
+      <tr><td>Top numbers</td><td>total revenue, orders, average order, refunds</td><td>best-selling item, refund rate</td></tr>
+      <tr><td>Charts</td><td>by category, by month, top 10 items</td><td>by store, by payment method</td></tr>
+      <tr><td>Filters</td><td>date range, store location</td><td>category, sales rep</td></tr>
+      <tr><td>Look</td><td>(not in the prompt)</td><td>add a line like "Use navy and yellow colors"</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Saving the file.</strong> Easiest: ask your coding agent to create the file and paste the text. Or use a plain text editor and save with the exact name. Mac TextEdit: choose Format, then Make Plain Text, and use .md not .txt. Windows Notepad: set "Save as type" to All Files.</div>
+</section>
+
+<!-- 7 -->
+<section class="step" data-title="Build it" data-time="10:57">
+  <div class="eyebrow">Build &middot; step 2 &middot; about 20 minutes</div>
+  <h1>Hand it to your coding agent</h1>
+  <ol class="steps">
+    <li>Open your coding tool and choose your <code>sales-dashboard</code> folder. <span>In Claude: open the <strong>Code</strong> tab, choose <strong>Local</strong>, and select the folder. Pick a mode that accepts edits (in Claude: <strong>Accept edits</strong>).</span></li>
+    <li>Paste this prompt and press Enter. Your agent will ask a few questions, write the code, and run it on your computer. It may ask permission to run commands. <strong>Say yes.</strong></li>
+  </ol>
+  <div class="prompt"><span class="lbl">Coding agent prompt #1: Build</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>Build the dashboard described in my CLAUDE.md or AGENTS.md file. Use the latest version of Next.js. This folder already has my md file and the sample CSV, so do not overwrite them. Ask me any questions before you start. When it is ready, run it locally so I can open it at localhost:3000.</pre></div>
+  <ol class="steps" style="counter-reset:s 2">
+    <li><strong>Open your dashboard.</strong> Type <code>localhost:3000</code> in any web browser. It only exists on your own computer.</li>
+    <li><strong>Test it.</strong> Upload <code>retail_store_data.csv</code>. Total revenue should read about <strong>$3,825</strong> and orders <strong>100</strong>.</li>
+  </ol>
+  <div class="note"><strong>Good signs:</strong> "home decor", "Home Decor" and "decor" show as <em>one</em> category, and the filters change the numbers. If anything looks off, tell your agent what you see in plain words.</div>
+</section>
+
+<!-- 8 -->
+<section class="step" data-title="Make it yours" data-time="11:17">
+  <div class="eyebrow">Build &middot; step 3 &middot; 8 minutes</div>
+  <h1>Make it yours</h1>
+  <p class="lead">Pick any one. <strong>One change at a time,</strong> then check it. Put <code>logo.png</code> in your folder first if you want a logo.</p>
+  <div class="prompt"><span class="lbl">Add a chart or filter</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>Add [a new chart or filter].</pre></div>
+  <div class="prompt"><span class="lbl">Change the colors</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>Change the colors to [colors].</pre></div>
+  <div class="prompt"><span class="lbl">Add your logo</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>Add my logo from logo.png to the header.</pre></div>
+  <div class="prompt"><span class="lbl">Add a download button</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>Add a button that downloads the filtered data as a CSV.</pre></div>
+</section>
+
+<!-- 9 -->
+<section class="step" data-title="Send it to GitHub" data-time="11:25">
+  <div class="eyebrow">Ship it &middot; part 1</div>
+  <h1>Send it to GitHub</h1>
+  <p class="lead"><strong>GitHub</strong> stores your code and keeps every past version. Your coding agent does this for you.</p>
+  <div class="prompt"><span class="lbl">Coding agent prompt #4: GitHub</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>Create a new private GitHub repository called sales-dashboard under my GitHub account and push this project. Make sure my commits use my GitHub account's email. Make sure node_modules is not uploaded.</pre></div>
+  <span class="check"><b>You know it worked when</b> you open <code>github.com</code>, look at your repositories, and see <strong>sales-dashboard</strong> with your files and no <code>node_modules</code> folder.</span>
+  <div class="note"><strong>Private</strong> means only you can see the code. Vercel can still publish it. If your agent asks you to log in, that is the <code>gh auth login</code> from setup.</div>
+</section>
+
+<!-- 10 -->
+<section class="step" data-title="Publish on Vercel" data-time="11:25">
+  <div class="eyebrow">Ship it &middot; part 2</div>
+  <h1>Publish it on Vercel</h1>
+  <p class="lead"><strong>Vercel</strong> takes your code from GitHub and turns it into a real website. You click, in the browser.</p>
+  <ol class="steps">
+    <li>Go to <code>vercel.com/new</code> and sign in with GitHub.</li>
+    <li>Find <strong>sales-dashboard</strong> in the list and click <strong>Import.</strong> Not in the list? Click the link to adjust GitHub permissions, allow access to <strong>sales-dashboard</strong>, and come back.</li>
+    <li><strong>Leave every setting as it is.</strong> Vercel should say it found <strong>Next.js.</strong></li>
+    <li>Click <strong>Deploy</strong> and wait about a minute.</li>
+    <li>Copy your <strong>short link</strong>, the one like <code>something.vercel.app</code>. Not a long one with extra words and random letters.</li>
+  </ol>
+  <span class="check"><b>You know it worked when</b> the link opens in a <strong>private window</strong> or on your phone with no login. It is live.</span>
+</section>
+
+<!-- 11 -->
+<section class="step" data-title="Fix it live" data-time="11:50">
+  <div class="eyebrow">Fix it live</div>
+  <h1>Change it. Push it. Watch it update.</h1>
+  <p class="lead">Pick one small change, for example showing the date range next to the title. Replace the highlighted part with your change.</p>
+  <div class="prompt"><span class="lbl">Coding agent prompt #6: Fix it live</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre><span class="ph">[Make one small change, for example: show the date range next to the title.]</span> Check that it still runs locally, then commit and push.</pre></div>
+  <ol class="steps">
+    <li>Your coding agent makes the change, saves ("commits") it, and uploads ("pushes") it.</li>
+    <li>Open your project in Vercel. A new deployment goes from Building to Ready in about a minute.</li>
+    <li>Refresh your <strong>live link.</strong> Your change is on the internet.</li>
+  </ol>
+  <div class="note">Nothing new in Vercel after two minutes? Your git email probably does not match your GitHub email. Click <strong>Something broke?</strong> at the top.</div>
+</section>
+
+<!-- 12 -->
+<section class="step" data-title="What you did" data-time="11:50">
+  <div class="eyebrow">Wrap up</div>
+  <h1>What you accomplished today</h1>
+  <div class="cards">
+    <div class="card"><h3>You shipped it</h3><p>An AI-coded dashboard, now <strong>live</strong>, with features you changed in <strong>real time.</strong></p></div>
+    <div class="card key"><h3>Your next step</h3><p>Build a bespoke tool that supports your <strong>business, your workflows, or even your personal life.</strong> <strong>Start small. Start with a PITA.</strong></p></div>
+  </div>
+  <h2 style="font-family:var(--serif);font-weight:900;font-size:1.5rem;margin:1.4rem 0 .4rem">Three honest things</h2>
+  <div class="cards three">
+    <div class="card"><h3>It is public</h3><p>Anyone with the link can open it. <strong>Never upload real customer or financial data.</strong></p></div>
+    <div class="card"><h3>Free is for practice</h3><p>Vercel's free plan is for <strong>non-commercial use.</strong> For a real business site, use a paid plan or another host.</p></div>
+    <div class="card"><h3>Nothing is stored</h3><p>Your dashboard keeps no data. Each visitor uploads a file and it stays in their browser.</p></div>
+  </div>
+  <div class="note"><strong>When you are ready for more:</strong> a database like Supabase (only to keep data between visits), your own web address, and a login before any real data. Next session, not today. When something breaks, open your coding agent, paste the error, and ask.</div>
+</section>
+
+  </main>
+</div>
+
+<div class="nav">
+  <button class="back" id="back" onclick="go(cur-1)">&larr; Back</button>
+  <div class="hint" id="hint"></div>
+  <button class="next" id="next" onclick="go(cur+1)">Next &rarr;</button>
+</div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="x" onclick="closeHelp()">Close</button>
+  <h2>Something broke?</h2>
+  <p>Errors are normal. Do not panic and do not retype them. Copy the exact message.</p>
+  <table>
+    <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Any error</td><td>Paste it to your coding agent with prompt A below.</td></tr>
+      <tr><td>Vercel did <strong>nothing</strong> after a push</td><td>Your git email does not match your GitHub email. Use prompt B below.</td></tr>
+      <tr><td>Vercel shows a <strong>login page</strong></td><td>You opened the long link. Open the short <code>name.vercel.app</code> link.</td></tr>
+      <tr><td>Build <strong>fails</strong> on Vercel</td><td>Open the failed deployment, copy the error from the build log, and use prompt A.</td></tr>
+      <tr><td><strong>Stuck</strong> on GitHub or Vercel</td><td>Raise your hand. A volunteer gives you the rescue project: on <a href="https://github.com/BryanWtC/builtsmall-sales-dashboard-rescue" target="_blank" rel="noopener">github.com/BryanWtC/builtsmall-sales-dashboard-rescue</a> click <strong>Fork</strong>, then import your fork at <code>vercel.com/new</code>. You still leave with a live link.</td></tr>
+    </tbody>
+  </table>
+  <div class="prompt"><span class="lbl">Prompt A: paste any error</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>I got this error: <span class="ph">[paste]</span>. Please fix it.</pre></div>
+  <div class="prompt"><span class="lbl">Prompt B: Vercel did nothing</span><button class="copy" onclick="copyBlock(this)">Copy</button>
+<pre>Check my git email against my GitHub account, fix it, and push again.</pre></div>
+</aside>
+
+<script>
+const steps=[...document.querySelectorAll('.step')];
+const params=new URLSearchParams(location.search);
+const unlockAll=params.has('all');
+let cur=0, max=0;
+try{ const s=parseInt(sessionStorage.getItem('b102max')||'0',10); if(!isNaN(s)) max=s; const c=parseInt(sessionStorage.getItem('b102cur')||'0',10); if(!isNaN(c)) cur=Math.min(c,max);}catch(e){}
+if(unlockAll) max=steps.length-1;
+
+const rail=document.getElementById('rail');
+function buildRail(){
+  rail.innerHTML='<h4>Steps</h4>';
+  steps.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.innerHTML='<span class="n"><span>'+(i+1)+'</span></span><span>'+s.dataset.title+'<small>'+s.dataset.time+'</small></span>';
+    b.onclick=()=>{ if(i<=max) go(i); };
+    b.dataset.i=i; rail.appendChild(b);
+  });
+}
+function render(){
+  steps.forEach((s,i)=>s.classList.toggle('on',i===cur));
+  [...rail.querySelectorAll('button')].forEach(b=>{
+    const i=+b.dataset.i;
+    b.classList.toggle('cur',i===cur);
+    b.classList.toggle('done',i<cur||(i<max&&i!==cur));
+    b.classList.toggle('locked',i>max);
+  });
+  document.getElementById('count').textContent='Step '+(cur+1)+' of '+steps.length;
+  document.getElementById('barfill').style.width=((cur+1)/steps.length*100)+'%';
+  document.getElementById('back').disabled=cur===0;
+  const nx=document.getElementById('next');
+  nx.disabled=cur===steps.length-1;
+  nx.textContent=cur===steps.length-2?'Last step →':'Next →';
+  document.getElementById('hint').textContent=cur<steps.length-1?'Next steps unlock one at a time':'You made it';
+  document.getElementById('main').scrollTop=0; window.scrollTo(0,0);
+  try{sessionStorage.setItem('b102max',max);sessionStorage.setItem('b102cur',cur);}catch(e){}
+}
+function go(n){
+  if(n<0||n>=steps.length) return;
+  if(n>max) max=n;
+  cur=n; render();
+}
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('drawer').classList.contains('open')){ if(e.key==='Escape') closeHelp(); return; }
+  if(e.key==='ArrowRight') go(cur+1);
+  if(e.key==='ArrowLeft') go(cur-1);
+});
+
+function setOS(o){
+  document.body.dataset.os=o;
+  document.getElementById('osmac').classList.toggle('on',o==='mac');
+  document.getElementById('oswin').classList.toggle('on',o==='win');
+  try{sessionStorage.setItem('b102os',o);}catch(e){}
+}
+(function(){
+  let o='mac';
+  try{o=sessionStorage.getItem('b102os')||'';}catch(e){}
+  if(!o){ o=/win/i.test(navigator.platform||navigator.userAgent)?'win':'mac'; }
+  setOS(o);
+})();
+
+function copyBlock(btn){
+  const pre=btn.parentElement.querySelector('pre'); const text=pre.textContent.replace(/\s+$/,'');
+  const done=()=>{btn.textContent='Copied!';btn.classList.add('ok');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('ok');},1600);};
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(done,()=>fallback(text,done)); }
+  else fallback(text,done);
+}
+function fallback(text,done){
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); done();
+}
+function openHelp(){const d=document.getElementById('drawer');d.classList.add('open');d.setAttribute('aria-hidden','false');}
+function closeHelp(){const d=document.getElementById('drawer');d.classList.remove('open');d.setAttribute('aria-hidden','true');}
+
+buildRail(); render();
+</script>
+</body>
+</html>
